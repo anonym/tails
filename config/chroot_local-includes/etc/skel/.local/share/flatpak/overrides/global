@@ -1,0 +1,23 @@
+[Context]
+# Tails doesn't have X11 anyway, and most applications support Wayland just fine
+sockets=!x11;!fallback-x11;
+
+# shared=ipc is often included by apps because this will make X11 (which we disable anyway) have better
+# performance.  However, it also gives access to other system functionalities, including ALSA audio, which
+# could allow unrestricted access to the microphone, probably not even resulting in an icon being visible to
+# the user.  We're disabling this because we're assuming that many apps won't really need it, but that an
+# attacker could make use of this.
+shared=!ipc;
+
+# device=all gives access to all devices except shm (see
+# https://docs.flatpak.org/en/latest/sandbox-permissions.html)
+# Many applications use that to access the webcam or the CD/DVD drive.
+# We're disabling this by default, and will override this for the apps that Tails wants to support. Everything
+# else will not have webcam support (unless the user overrides it of course).
+device=!all
+
+# !host: Prevents applications access to the whole /home and removable devices.
+# In most cases, applications will do just fine using desktop portals.
+#
+# !xdg-run/gvfs: similarly to !host, this would otherwise give access to every possible file
+filesystem=!host;!xdg-run/gvfs
