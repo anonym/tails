@@ -25,3 +25,31 @@ device=!all
 #
 # !xdg-run/gvfs: similarly to !host, this would otherwise give access to every possible file
 filesystem=!host;!xdg-run/gvfs
+
+
+[Session Bus Policy]
+# Writing to dconf is not needed in most cases (see
+# https://docs.flatpak.org/en/latest/sandbox-permissions.html#dconf-access)
+# and can lead to code execution outside of the sandbox
+ca.desrt.dconf=none
+
+# This is necessary to talk to gvfs daemons, which could lead to the application being able to read/write
+# files outside of the sandbox.
+org.gtk.vfs.*=none
+
+# This will let the application read/write secrets by other apps.
+# Hopefully, no application strongly depends on this, and will save its own secrets in their sandbox if this
+# service isn't available.
+org.freedesktop.secrets=none
+
+# .HostCommand() method, which is a sandbox escape
+org.freedesktop.Flatpak=none
+
+# This is not commonly needed, and could be used for deanonymization
+org.freedesktop.NetworkManager=none
+
+# This is equivalent to having access to the whole 
+org.freedesktop.DBus=none
+
+# .StartTransientUnit() can be used for sandbox escape
+org.freedesktop.systemd1.Manager=none
