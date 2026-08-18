@@ -33,6 +33,24 @@ that support them and work better (e.g. improved stream isolation by
 setting SOCKS username/password) we might consider adding overrides on
 a per-app basis.
 
+# Flatpak permissions
+
+We override Flatpak permissions to harden the default configuration, limiting how
+bad could a security bug in a Flatpak app be exploitable in practice, while still
+supporting the [[!tails_ticket 21549 desc="applications we foresee our personas
+will use the most"]]:
+
+ - [[!tails_gitweb config/chroot_local-includes/etc/skel/.local/share/flatpak/overrides/global]]
+ - [[!tails_gitweb config/chroot_local-includes/etc/skel/.local/share/flatpak/overrides/]]
+
+Since those files are in $HOME, a user may very well shoot their own foot and
+change those file, using `flatpak-override(1)`.
+In terms of UX, there will always be ways in which power users can outsmart us, so
+let's just accept this.
+In terms of security, this doesn't change much: an attacker who has the ability to
+run `flatpak-override(1)` won't gain anything they were not already able to do by
+changing the overrides.
+
 # Repositories
 
 We enable [Flathub](https://flathub.org/) at build time by default, install the
