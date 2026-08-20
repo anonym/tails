@@ -17,7 +17,7 @@ sockets=!x11;!fallback-x11;!pcsc;!gpg-agent;!ssh-auth;!inherit-wayland-socket;!s
 # bluetooth: that's unsupported in Tails anyway
 # devel: this is for ptrace and perf, which isn't useful for our personas
 # canbus: irrelevant
-allow=!bluetooth;!devel;!canbus;
+features=!bluetooth;!devel;!canbus;
 
 
 # shared=ipc is often included by apps because this will make X11 (which we disable anyway) have better
@@ -50,7 +50,7 @@ devices=!kvm;!shm;!input;!usb;!all;
 # ~/.var/app: flatpak data of other applications
 # ~/.config: access to the configuration (and, sometimes, data) of many applications
 # ~/.local/share: access to data of many applications
-filesystem=!host;!home;!/home;!xdg-run/gvfs;!xdg-run/gvfsd;~/.gnupg;~/.config/dconf;~/.var/app;~/.config
+filesystems=!host;!home;!/home;!xdg-run/gvfs;!xdg-run/gvfsd;~/.gnupg;~/.config/dconf;~/.var/app;~/.config
 
 
 [Session Bus Policy]
