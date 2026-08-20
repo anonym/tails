@@ -3,8 +3,18 @@
 # For the threat model, please see wiki/src/contribute/design/Flatpak.mdwn
 
 [Context]
-# Tails doesn't have X11 anyway, and most applications support Wayland just fine
-sockets=!x11;!fallback-x11;
+# x11: Tails doesn't have X11 anyway, and most applications support Wayland just fine
+# pcsc: out of scope. we don't expect Flatpak apps being used to do cryptography
+# gpg-agent: same as pcsc
+# ssh-agent: out of scope. few Flatpak apps need this.
+# inherit-wayland-socket: out of scope. this is mostly useful for input methods
+sockets=!x11;!fallback-x11;!pcsc;!gpg-agent;!ssh-auth;!inherit-wayland-socket;
+
+# bluetooth: that's unsupported in Tails anyway
+# devel: this is for ptrace and perf, which isn't useful for our personas
+# canbus: irrelevant
+allow=!bluetooth;!devel;!canbus;
+
 
 # shared=ipc is often included by apps because this will make X11 (which we disable anyway) have better
 # performance.  However, it also gives access to other system functionalities, including ALSA audio, which
