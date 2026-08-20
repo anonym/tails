@@ -13,12 +13,15 @@ sockets=!x11;!fallback-x11;
 # attacker could make use of this.
 shared=!ipc;
 
-# device=all gives access to all devices except shm (see
+# all: gives access to all devices except shm (see
 # https://docs.flatpak.org/en/latest/sandbox-permissions.html)
 # Many applications use that to access the webcam or the CD/DVD drive.
 # We're disabling this by default, and will override this for the apps that Tails wants to support. Everything
 # else will not have webcam support (unless the user overrides it of course).
-device=!all
+# kvm: we don't care about virtualization inside Tails
+# shm: this is rarely needed, and potentially dangerous
+# input: this is relevant for game controllers, which aren't relevant for our personas
+devices=!kvm;!shm;!input;!usb;!all;
 
 # !host: Prevents applications access to the whole /home and removable devices.
 # In most cases, applications will do just fine using desktop portals.
