@@ -37,11 +37,20 @@ shared=!ipc;
 # input: this is relevant for game controllers, which aren't relevant for our personas
 devices=!kvm;!shm;!input;!usb;!all;
 
-# !host: Prevents applications access to the whole /home and removable devices.
-# In most cases, applications will do just fine using desktop portals.
-#
-# !xdg-run/gvfs: similarly to !host, this would otherwise give access to every possible file
-filesystem=!host;!xdg-run/gvfs
+# host: Prevents applications access to the whole /home and removable devices.
+#   In most cases, applications will do just fine using desktop portals.
+# home: Same as !host
+# /home: same as !home
+# xdg-run/gvfs: similarly to !host, this would otherwise give access to every possible file
+# xdg-run/gvfsd: similarly to !host, this would otherwise give access to every possible file
+# Some filesystem paths are also listed, based on a survey of commonly listed filesystem permissions; this
+# list cannot be exhaustive of course, see the threat model above
+# ~/.gnupg: access to GnuPG keys
+# ~/.config/dconf: equivalent to code execution outside of the sandbox
+# ~/.var/app: flatpak data of other applications
+# ~/.config: access to the configuration (and, sometimes, data) of many applications
+# ~/.local/share: access to data of many applications
+filesystem=!host;!home;!/home;!xdg-run/gvfs;!xdg-run/gvfsd;~/.gnupg;~/.config/dconf;~/.var/app;~/.config
 
 
 [Session Bus Policy]
