@@ -8,7 +8,11 @@
 # gpg-agent: same as pcsc
 # ssh-agent: out of scope. few Flatpak apps need this.
 # inherit-wayland-socket: out of scope. this is mostly useful for input methods
-sockets=!x11;!fallback-x11;!pcsc;!gpg-agent;!ssh-auth;!inherit-wayland-socket;
+# session-bus: unrestricted access to D-Bus. We're selecting (see "[Session Bus Policy]") which D-Bus services
+#   flatpak apps should be able t talk to. Not blocking access to the whole session-bus would be a
+#   contradiction.
+# system-bus: unrestricted access to the system D-Bus.
+sockets=!x11;!fallback-x11;!pcsc;!gpg-agent;!ssh-auth;!inherit-wayland-socket;!session-bus;!system-bus;
 
 # bluetooth: that's unsupported in Tails anyway
 # devel: this is for ptrace and perf, which isn't useful for our personas
