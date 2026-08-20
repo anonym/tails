@@ -1,3 +1,7 @@
+# This file will limit the permission that a Flatpak application can ask (unless, of course, it's given
+# per-app override, which will have priority over this).
+# For the threat model, please see wiki/src/contribute/design/Flatpak.mdwn
+
 [Context]
 # Tails doesn't have X11 anyway, and most applications support Wayland just fine
 sockets=!x11;!fallback-x11;
