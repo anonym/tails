@@ -155,18 +155,31 @@ overrideSignal() {
     flatpak --user override --device=all org.signal.Signal
 }
 
+overrideVlc() {
+    # Without X11, the GUI doesn't start at all
+    flatpak --user override --socket=x11 org.videolan.VLC
+    # Without DRI (that overrideGlobal is disabling), the video rendering has glitches
+    flatpak --user override --device=dri org.videolan.VLC
+}
+
+# Global overrides apply to every app
 removeOverride global
 overrideGlobal
 warnOverrides global
 
+# For Recommended apps, we're shipping a configuration, and we don't (easily) allow the user to customize it
 removeOverride chat.delta.desktop
-overrideDeltaChat
-warnOverrides chat.delta.desktop
-
 removeOverride io.github.tobagin.karere
-overrideKarere
-warnOverrides io.github.tobagin.karere
-
 removeOverride org.signal.Signal
+
+overrideDeltaChat
+overrideKarere
 overrideSignal
+
+warnOverrides chat.delta.desktop
+warnOverrides io.github.tobagin.karere
 warnOverrides org.signal.Signal
+
+# For Extra apps, we let the user able to override permissions, but we still set some permission that we know
+# is needed.
+overrideVlc
