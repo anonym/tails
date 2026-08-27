@@ -40,11 +40,10 @@ bad could a security bug in a Flatpak app be exploitable in practice, while stil
 supporting the [[!tails_ticket 21549 desc="applications we foresee our personas
 will use the most"]]:
 
- - [[!tails_gitweb config/chroot_local-includes/etc/skel/.local/share/flatpak/overrides/global]]
- - [[!tails_gitweb config/chroot_local-includes/etc/skel/.local/share/flatpak/overrides/]]
+ - [[!tails_gitweb config/chroot_local-includes/usr/local/lib/persistent-storage/on-activated-hooks/Flatpak/20-set-overrides]]
 
-Since those files are in $HOME, a user may very well shoot their own foot and
-change those file, using `flatpak-override(1)`.
+Since the actual override files are in $HOME, a user may very well shoot their own
+foot and change those file, using `flatpak-override(1)`.
 In terms of UX, there will always be ways in which power users can outsmart us, so
 let's just accept this.
 In terms of security, this doesn't change much: an attacker who has the ability to
