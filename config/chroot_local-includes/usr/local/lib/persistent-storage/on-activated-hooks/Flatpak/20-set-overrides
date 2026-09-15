@@ -35,9 +35,8 @@ overrideGlobal() {
     # per-app override, which will have priority over this).
     # For the threat model, please see wiki/src/contribute/design/Flatpak.mdwn
 
-    # x11: Tails doesn't have X11 anyway, and most applications support Wayland just fine
-    flatpak --user override --nosocket=x11
-    flatpak --user override --nosocket=fallback-x11
+    # x11: Tails doesn't have X11, and most applications support Wayland just fine, so it's tempting to
+    # disable x11; however, some common apps (eg: VLC) require x11 to work properly
     # pcsc: out of scope. we don't expect Flatpak apps being used to do cryptography
     flatpak --user override --nosocket=pcsc
     # gpg-agent: same as pcsc
