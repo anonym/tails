@@ -66,12 +66,13 @@ overrideGlobal() {
     # attacker could make use of this.
     flatpak --user override --unshare=ipc
 
-    # all: gives access to all devices except shm (see
+    # device=all: gives access to all devices except shm (see
     # https://docs.flatpak.org/en/latest/sandbox-permissions.html)
     # Many applications use that to access the webcam or the CD/DVD drive.
-    # We're disabling this by default, and will override this for the apps that Tails wants to support. Everything
-    # else will not have webcam support (unless the user overrides it of course).
-    flatpak --user override --nodevice=all
+    # We'd like to disable it by default, but so many apps depend on it:
+    #  - Cryptomator won't even start without it
+    #  - most IMs won't have webcam support without it
+
     # kvm: we don't care about virtualization inside Tails
     flatpak --user override --nodevice=kvm
     # shm: this is rarely needed, and potentially dangerous
