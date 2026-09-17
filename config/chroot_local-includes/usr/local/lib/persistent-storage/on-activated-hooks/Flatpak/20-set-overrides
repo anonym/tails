@@ -115,10 +115,8 @@ overrideGlobal() {
     # files outside of the sandbox.
     flatpak --user override --no-talk-name='org.gtk.vfs.*'
 
-    # This will let the application read/write secrets by other apps.
-    # Hopefully, no application strongly depends on this, and will save its own secrets in their sandbox if this
-    # service isn't available.
-    flatpak --user override --no-talk-name=org.freedesktop.secrets
+    # talk-name=org.freedesktop.secrets will let the application read/write secrets... including those of other
+    # apps :( But Gajim (and maybe other apps?) won't save passwords without it.
 
     # .HostCommand() method, which is a sandbox escape
     flatpak --user override --no-talk-name=org.freedesktop.Flatpak
