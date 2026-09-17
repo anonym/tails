@@ -155,6 +155,19 @@ overrideSignal() {
     flatpak --user override --device=all org.signal.Signal
 }
 
+overrideTier3Apps() {
+	# Needed for all access to both project files and media
+    flatpak --user override --filesystem=host org.pitivi.Pitivi
+
+	# Needed to save project files
+    flatpak --user override --filesystem=host org.shotcut.Shotcut
+
+    flatpak --user override --filesystem=host org.cryptomator.Cryptomator
+
+    # Cryptomator uses .HostCommand() as a sandbox escape
+    flatpak --user override --talk-name=org.freedesktop.Flatpak org.cryptomator.Cryptomator
+}
+
 # Global overrides apply to every app
 removeOverride global
 overrideGlobal
@@ -172,3 +185,6 @@ overrideSignal
 warnOverrides chat.delta.desktop
 warnOverrides io.github.tobagin.karere
 warnOverrides org.signal.Signal
+
+# Some important Tier-3 apps require permissions that we don't want to grant to *every* app
+overrideTier3Apps
