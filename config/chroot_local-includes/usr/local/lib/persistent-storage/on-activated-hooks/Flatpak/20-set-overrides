@@ -2,7 +2,7 @@
 
 # This script sets overrides for Tier-3 Flatpak apps: that is, everything in Flathub except the specific apps
 # we test (which is what we call Tier-2).
-# 
+#
 # To set overrides which are meaningful, we have a benchmark of Flatpak apps that we test this against, with
 # the idea that if we can have a global override which works for those apps, it might work for most other apps
 # out there.
@@ -188,10 +188,10 @@ overrideSignal() {
 }
 
 overrideTier3Apps() {
-	# Needed for all access to both project files and media
+    # Needed for all access to both project files and media
     flatpak --user override --filesystem=host org.pitivi.Pitivi
 
-	# Needed to save project files
+    # Needed to save project files
     flatpak --user override --filesystem=host org.shotcut.Shotcut
 
     flatpak --user override --filesystem=host org.cryptomator.Cryptomator
