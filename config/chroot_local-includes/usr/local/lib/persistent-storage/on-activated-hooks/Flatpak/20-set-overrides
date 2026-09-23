@@ -54,12 +54,20 @@ warnOverrides() {
     name="$1"
     path="${overrideDir}/$name"
     tmp=$(mktemp)
-    # Prepend, so that the disclaimer is on top
-    cat - "$path" <<EOF >"$tmp"
+    header=$(
+        cat <<EOF
 # This file has been created by Tails with sensible defaults.
 # Changes to this file will not persist.
 # See ${scriptName} for details
 EOF
+    )
+
+    if [ -f "$path" ]; then
+        # Prepend, so that the disclaimer is on top
+        cat - "$path" <<<"$header" >"$tmp"
+    else
+        cat <<<"$header" >"$tmp"
+    fi
     mv "$tmp" "$path"
 }
 
@@ -106,6 +114,9 @@ overrideGlobal() {
     # We'd like to disable it by default, but so many apps depend on it:
     #  - Cryptomator won't even start without it
     #  - Telegram and Discord won't have webcam support without it
+    # Also, Tier-2 apps depend on it:
+    #  - DeltaChat uses it for QR code scanning
+    #  - Karere and Signal use it for Webcam
 
     # kvm: we don't care about virtualization inside Tails
     flatpak --user override --nodevice=kvm
@@ -168,25 +179,6 @@ overrideGlobal() {
     flatpak --user override --system-no-talk-name=org.freedesktop.systemd1.Manager
 }
 
-overrideDeltaChat() {
-    # Used for QR code scanning. We need to enable this explicitly because it was disabled in overrideGlobal
-    flatpak --user override --device=all chat.delta.desktop
-    # XXX: The app's manifest also mentions DRI for OpenGL, but does that also
-    # apply to Wayland?
-}
-
-overrideKarere() {
-    # Karere uses device=all for the webcam
-    # XXX: we still have no proof that videocalls actually work. If they don't work
-    # anyway, then we might as well remove this, because it's of no help.
-    flatpak --user override --device=all io.github.tobagin.karere
-}
-
-overrideSignal() {
-    # Signal uses this for the webcam
-    flatpak --user override --device=all org.signal.Signal
-}
-
 overrideTier3Apps() {
     # Needed for all access to both project files and media
     flatpak --user override --filesystem=host org.pitivi.Pitivi
@@ -205,14 +197,12 @@ removeOverride global
 overrideGlobal
 warnOverrides global
 
-# For Recommended apps, we're shipping a configuration, and we don't (easily) allow the user to customize it
+# For Tier-2 apps, we don't (easily) allow the user to persist their configuration.
+# In fact, while right now they don't need any override from our global profile, we might need this in the
+# future, and we want to set the right expectations.
 removeOverride chat.delta.desktop
 removeOverride io.github.tobagin.karere
 removeOverride org.signal.Signal
-
-overrideDeltaChat
-overrideKarere
-overrideSignal
 
 warnOverrides chat.delta.desktop
 warnOverrides io.github.tobagin.karere
