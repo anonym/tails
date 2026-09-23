@@ -1,5 +1,19 @@
 #!/bin/bash
 
+# This script sets overrides for Tier-3 Flatpak apps: that is, everything in Flathub except the specific apps
+# we test (which is what we call Tier-2).
+# 
+# To set overrides which are meaningful, we have a benchmark of Flatpak apps that we test this against, with
+# the idea that if we can have a global override which works for those apps, it might work for most other apps
+# out there.
+# However, some applications are outliers: they ask more permissions that we are comfortable giving to every
+# other application. In this case, we make ad-hoc rules for *those* apps only. We don't have a specific
+# rationale to decide when a permission should be special for a single app, or given to every app. Use your
+# judgement.
+#
+# To keep this script up-to-date, we have a process to review this periodically. The REVIEW-ME comments are
+# meant to highlight the parts that we expect to be able to change in the future.
+
 set -eu
 
 if [ "$(id -u)" -eq 0 ]; then
@@ -35,8 +49,9 @@ overrideGlobal() {
     # per-app override, which will have priority over this).
     # For the threat model, please see wiki/src/contribute/design/Flatpak.mdwn
 
-    # x11: Tails doesn't have X11, and most applications support Wayland just fine, so it's tempting to
+    # REVIEW-ME: x11: Tails doesn't have X11, and most applications support Wayland just fine, so it's tempting to
     # disable x11; however, some common apps (eg: VLC) require x11 to work properly
+
     # pcsc: out of scope. we don't expect Flatpak apps being used to do cryptography
     flatpak --user override --nosocket=pcsc
     # gpg-agent: same as pcsc
@@ -66,7 +81,7 @@ overrideGlobal() {
     # attacker could make use of this.
     flatpak --user override --unshare=ipc
 
-    # device=all: gives access to all devices except shm (see
+    # REVIEW-ME: device=all: gives access to all devices except shm (see
     # https://docs.flatpak.org/en/latest/sandbox-permissions.html)
     # Many applications use that to access the webcam or the CD/DVD drive.
     # We'd like to disable it by default, but so many apps depend on it:
