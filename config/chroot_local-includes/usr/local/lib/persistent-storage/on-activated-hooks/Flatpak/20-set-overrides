@@ -85,7 +85,7 @@ overrideGlobal() {
     flatpak --user override --nosocket=gpg-agent
     # ssh-auth: out of scope. few Flatpak apps need this.
     flatpak --user override --nosocket=ssh-auth
-    # inherit-wayland-socket: out of scope. this is mostly useful for input methods
+    # inherit-wayland-socket: out of scope. this is mostly useful for input methods shipped as Flatpak apps
     flatpak --user override --nosocket=inherit-wayland-socket
     # session-bus: unrestricted access to D-Bus. We're selecting (see "[Session Bus Policy]") which D-Bus services
     #   flatpak apps should be able to talk to. Not blocking access to the whole session-bus would be a
