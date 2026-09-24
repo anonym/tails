@@ -206,6 +206,9 @@ overrideTier3Apps() {
     # Needed to save project files
     flatpak --user override --filesystem=host org.shotcut.Shotcut
 
+    # Cryptomator needs to access the whole host, or it won't mount; presumably, it's because the mount
+    # happens in a Flatpak.HostCommand() (see below), which will run in the "normal" mount namespace, so the
+    # rest of the app wants it, too.
     flatpak --user override --filesystem=host org.cryptomator.Cryptomator
 
     # Cryptomator uses .HostCommand() as a sandbox escape
