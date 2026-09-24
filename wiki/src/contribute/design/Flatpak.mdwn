@@ -37,8 +37,7 @@ a per-app basis.
 
 We override Flatpak permissions to harden the default configuration, limiting how
 bad could a security bug in a Flatpak app be exploitable in practice, while still
-supporting the [[!tails_ticket 21549 desc="applications we foresee our personas
-will use the most"]]:
+supporting the [applications we foresee our personas will use the most](#recommended):
 
  - [[!tails_gitweb config/chroot_local-includes/usr/local/lib/persistent-storage/on-activated-hooks/Flatpak/20-set-overrides]]
 
@@ -78,6 +77,8 @@ That feature makes these directories persistent:
 - `~/.var/app`: user's application data (configuration, caches, etc.)
 - `~/.cache/gnome-software`: icons and repository data cached by GNOME Software
   in its own format
+
+<a id="recommended"></a>
 
 # Recommended apps
 
