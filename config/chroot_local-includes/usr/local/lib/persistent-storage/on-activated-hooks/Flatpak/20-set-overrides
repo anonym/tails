@@ -126,7 +126,7 @@ overrideGlobal() {
     flatpak --user override --nodevice=input
     flatpak --user override --nodevice=usb
 
-    # host: Prevents applications access to the whole /home and removable devices.
+    # host: Don't allow applications to request access to the entire /home directory and contents of removable devices.
     #   In most cases, applications will do just fine using desktop portals.
     flatpak --user override --nofilesystem=host
     # home: Same as !host
