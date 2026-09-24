@@ -131,6 +131,8 @@ overrideGlobal() {
     # host: Don't allow applications to request access to the entire /home directory and contents of removable devices.
     #   In most cases, applications will do just fine using desktop portals.
     flatpak --user override --nofilesystem=host
+    # host-os: this is wider than host, because it includes hosts's /usr/ and more; few applications use this
+    flatpak --user override --nofilesystem=host-os
     # home: Same as !host
     flatpak --user override --nofilesystem=home
     # /home: same as !home
@@ -139,6 +141,16 @@ overrideGlobal() {
     flatpak --user override --nofilesystem=xdg-run/gvfs
     # xdg-run/gvfsd: similarly to !host, this would otherwise give access to every possible file
     flatpak --user override --nofilesystem=xdg-run/gvfsd
+
+    # xdg-config: used by few applications, would give access to the configuration of *every* application
+    # Please note that this will not prevent the usage of xdg-config/YourApp; and no enforcement
+    # is made that an application only accesses its own configuration. That is, accessing xdg-config/OtherApp
+    # would be legit. Here, let's remember that our threat model ignores malicious apps.
+    flatpak --user override --nofilesystem=xdg-config
+    # xdg-data: similar to xdg-config
+    flatpak --user override --nofilesystem=xdg-data
+    # xdg-cache: similar to xdg-config, and even less consequential
+    flatpak --user override --nofilesystem=xdg-cache
 
     # Some filesystem paths are also listed, based on a survey of commonly listed filesystem permissions; this
     # list cannot be exhaustive of course, see the threat model above
