@@ -38,8 +38,6 @@ if [ "$(id -u)" -eq 0 ]; then
     exec runuser -u amnesia "$0"
 fi
 
-set -x
-
 overrideDir="$HOME/.local/share/flatpak/overrides"
 scriptName=$0
 
