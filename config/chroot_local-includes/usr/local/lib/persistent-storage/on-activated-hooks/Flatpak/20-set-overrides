@@ -147,7 +147,9 @@ overrideGlobal() {
     flatpak --user override --nofilesystem='~/.var/app'
     # ~/.config: access to the configuration (and, sometimes, data) of many applications
     flatpak --user override --nofilesystem='~/.config'
-    # ~/.local/share: access to data of many applications
+    # ~/.local/share: access to data of many applications, including Flatpak overrides themselves;
+    # write access to this directory means the application can change every other permission,
+    # which leads to a full sandbox escape
     flatpak --user override --nofilesystem='~/.local/share'
 
     # Writing to dconf is not needed in most cases (see
