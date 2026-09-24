@@ -33,7 +33,7 @@
 # dev.geopjr.Collision
 # com.github.jeromerobert.pdfarranger
 
-set -eu
+set -eu -o pipefail
 
 if [ "$(id -u)" -eq 0 ]; then
     exec runuser -u amnesia "$0"
