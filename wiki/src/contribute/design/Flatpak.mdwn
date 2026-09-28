@@ -35,29 +35,74 @@ a per-app basis.
 
 # Permissions
 
-We override Flatpak permissions to harden the default configuration, limiting how
-bad could a security bug in a Flatpak app be exploitable in practice, while still
-supporting the [applications we foresee our personas will use the most](#recommended):
+Given the number of apps available on Flathub, the ease with which developers
+can publish new ones, and the liberal security model of Flatpak permissions,
+installing Flatpak apps is an inherent risk compared to vanilla Tails.
 
- - [[!tails_gitweb config/chroot_local-includes/usr/local/lib/persistent-storage/on-activated-hooks/Flatpak/20-set-overrides]]
+We approach this in 2 ways:
 
-Since the actual override files are in `$HOME`, a user may very well shoot themselves in the
-foot and change those files, using `flatpak-override(1)`.
-In terms of UX, there will always be ways in which power users can outsmart us, so
-let's just accept this.
-In terms of security, this doesn't change much: an attacker who has the ability to
-run `flatpak-override(1)` won't gain anything they were not already able to do by
-changing the overrides.
+ - We communicate this risk to our users via our GUI and documentation, so they
+   can make better informed decisions depending on their own needs and
+   threat model.
 
-Please note that the threat model behind this assumes the application developer is
-not malicious: protecting against such an attacker is just too hard.  Instead, our
-goal is to limit what applications can do, in order to reduce the chances that
-bugs in Flatpak apps can be exploited. In theory, with such a threat model, we
-don't need to do anything, because we can trust the developers to ask for the
-right permissions. However, Flatpak apps are meant to also support different use cases
-than the ones which could be relevant for Tails, so there is margin for us to
-restrict this.
+ - We harden the default configuration: we block some permissions that
+   applications may request. This makes it harder, for an adversary who has
+   compromised a Flatpak app, to escalate their privileges or escape the
+   Flatpak sandbox. This is what this section is primarily about.
 
+Blocking permissions requested by apps implies that some apps' features don't
+work perfectly; it may even be that some apps don't work at all. So our
+hardening configuration is a trade-off:
+
+ - For the few [applications we foresee our personas will use the
+   most](#suggested) and that we suggest: we've made special efforts to ensure
+   our original set of permission overrides did not break
+   important functionality.
+
+   We have no process in place to ensure they keep working, so we rely on bug
+   reports by our users to alert us in case they break.
+
+ - For any other Flatpak app: we try to ensure that basic or important
+   functionality works in the vast majority of these apps, so that users can
+   built confidence in this apps distribution mechanism in the context of Tails.
+
+   We regularly evaluate this assessment based on a sample of 10-20 apps that
+   would be particularly useful in the context of Tails, though not enough to be
+   advertised to users. We use this sample list as a benchmarking tool only.
+
+   Users may use Flatseal to troubleshoot and fix permissions for these apps.
+
+We document and maintain our per-permission reasoning in our
+[[!tails_gitweb config/chroot_local-includes/usr/local/lib/persistent-storage/on-activated-hooks/Flatpak/20-set-overrides desc="permissions overrides configuration"]].
+
+## Caveats
+
+- Users or attackers may supersede our overrides configuration
+
+  Since the actual override files are in `$HOME`, a user may very well shoot themselves in the
+  foot and change those files, using `flatpak-override(1)`.
+
+  In terms of UX, there will always be ways in which power users can outsmart
+  us, so we accept this.
+
+  In terms of security, this doesn't change much: an attacker who has the
+  ability to run `flatpak-override(1)` won't gain anything, by changing the
+  overrides, that they were not able to do already.
+
+- Our threat model assumes the application developer is not malicious:
+  protecting against such an attacker is not realistic for us.
+
+  Instead, as stated above, our goal is to limit what a compromised Flatpak app
+  can do, in order to reduce the chances that bugs in a Flatpak app can lead to
+  major problems, beyond the data that the user has entrusted to said app.
+
+  Granted, in theory, with such a threat model, we don't need to do anything,
+  because we can trust the developers to request the exact set of permissions
+  their app needs. However, Flatpak apps are meant to also support a broader
+  range of use cases than what's relevant in the context Tails, so there is
+  margin for us to restrict this. Moreover, Tails developers and users are
+  prepared to accept more limitations and greater burden, in exchange for extra
+  safety, than the general population.
 
 # Repositories
 
