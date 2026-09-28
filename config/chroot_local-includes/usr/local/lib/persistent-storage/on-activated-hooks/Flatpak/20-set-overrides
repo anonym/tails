@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# This script sets overrides for both Tier-2 (apps we test) and Tier-3 (everything in Flatpak) Flatpak apps.
+# This script sets overrides for both suggested apps (that we've originally tested) and everything else in Flathub.
 #
 # To set overrides which are meaningful, we have a benchmark of Flatpak apps that we test this against, with
 # the idea that if we can have a global override which works for those apps, it might work for most other apps
@@ -114,7 +114,7 @@ overrideGlobal() {
     # We'd like to disable it by default, but so many apps depend on it:
     #  - Cryptomator won't even start without it
     #  - Telegram and Discord won't have webcam support without it
-    # Also, Tier-2 apps depend on it:
+    # Also, some suggested apps depend on it:
     #  - DeltaChat uses it for QR code scanning
     #  - Karere and Signal use it for Webcam
 
@@ -199,7 +199,7 @@ overrideGlobal() {
     flatpak --user override --system-no-talk-name=org.freedesktop.systemd1.Manager
 }
 
-overrideTier3Apps() {
+overrideOtherApps() {
     # Needed for all access to both project files and media
     flatpak --user override --filesystem=host org.pitivi.Pitivi
 
@@ -220,7 +220,7 @@ removeOverride global
 overrideGlobal
 warnOverrides global
 
-# For Tier-2 apps, we don't (easily) allow the user to persist their configuration.
+# For suggested apps, we don't (easily) allow the user to persist their configuration.
 # In fact, while right now they don't need any override from our global profile, we might need this in the
 # future, and we want to set the right expectations.
 removeOverride chat.delta.desktop
@@ -231,5 +231,5 @@ warnOverrides chat.delta.desktop
 warnOverrides io.github.tobagin.karere
 warnOverrides org.signal.Signal
 
-# Some important Tier-3 apps require permissions that we don't want to grant to *every* app
-overrideTier3Apps
+# Some other important apps require permissions that we don't want to grant to *every* app
+overrideOtherApps

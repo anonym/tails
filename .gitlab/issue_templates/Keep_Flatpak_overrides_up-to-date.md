@@ -27,7 +27,7 @@ In `config/chroot_local-includes/usr/local/lib/persistent-storage/on-activated-h
     - If so, move on.
     - Else, do one more review: check if the manifests from all of our benchmark validate this: it might well be that new applications require that permission (e.g. Gajim might get audio/video support using `--device=all`), or that other applications were just ignored when the comment was written in the first place. Then decide whether we can now block that permission.
 
-- [ ] Inspect `overrideTier3Apps()`
+- [ ] Inspect `overrideOtherApps()`
 
   This is for apps that need permissions that we block by default. Check if those are still required, by comparing the function with the manifest from Flathub. If the app is not requiring a permission anymore, delete the relevant line to stop granting it.
  
