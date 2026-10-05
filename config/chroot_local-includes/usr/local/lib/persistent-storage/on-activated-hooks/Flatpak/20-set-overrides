@@ -129,7 +129,7 @@ overrideGlobal() {
     # host: Don't allow applications to request access to the entire /home directory and contents of removable devices.
     #   In most cases, applications will do just fine using desktop portals.
     flatpak --user override --nofilesystem=host
-    # host-os: this is wider than host, because it includes hosts's /usr/ and more; few applications use this
+    # host-os: this is wider than host, because it includes the host's /usr/ and more; few applications use this
     flatpak --user override --nofilesystem=host-os
     # home: Same as !host
     flatpak --user override --nofilesystem=home
