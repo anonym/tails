@@ -18,7 +18,12 @@ class DesktopChanger:
     def get_parser(self):
         p = argparse.ArgumentParser()
         p.set_defaults(func=None, type_=None)
-        p.add_argument("--file")
+        p.add_argument(
+            "--file",
+            help="The main file to be read from/written to. "
+            "If the action you're doing involves any change (set, delete, import), "
+            "and unless you're using --dry-run, this file will be modified",
+        )
         p.add_argument(
             "--dry-run",
             action="store_true",
@@ -47,8 +52,11 @@ class DesktopChanger:
             help="Import a section from another file",
         )
         import_section.set_defaults(func=self.main_import_section, type_="filter")
-        import_section.add_argument("section")
-        import_section.add_argument("otherfile")
+        import_section.add_argument("section", metavar="SECTION")
+        import_section.add_argument(
+            "otherfile",
+            help="File from which SECTION will be read. It won't be modified.",
+        )
 
         return p
 
