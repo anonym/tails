@@ -63,7 +63,7 @@ EOF
         # Prepend, so that the disclaimer is on top
         cat - "$path" <<<"$header" >"$tmp"
     else
-        cat <<<"$header" >"$tmp"
+        echo "$header" >"$tmp"
     fi
     mv "$tmp" "$path"
 }
