@@ -20,7 +20,7 @@
 # org.videolan.VLC
 # com.obsproject.Studio
 # org.pitivi.Pitivi
-# org.shotcut.Shotcut
+# org.shotcut.Shotcut # codespell:ignore shotcut
 # com.nextcloud.desktopclient.nextcloud
 # org.cryptomator.Cryptomator
 # com.bitwarden.desktop
@@ -204,7 +204,7 @@ overrideOtherApps() {
     flatpak --user override --filesystem=host org.pitivi.Pitivi
 
     # Needed to save project files
-    flatpak --user override --filesystem=host org.shotcut.Shotcut
+    flatpak --user override --filesystem=host org.shotcut.Shotcut # codespell:ignore shotcut
 
     # Cryptomator needs to access the whole host, or it won't mount; presumably, it's because the mount
     # happens in a Flatpak.HostCommand() (see below), which will run in the "normal" mount namespace, so the
