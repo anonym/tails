@@ -133,3 +133,23 @@ Given /^GNOME Software thinks it is after 06:00 but before 23:00$/ do
   )
   $vm.execute_successfully('systemctl --user daemon-reload', user: LIVE_USER)
 end
+
+Then(/^I verify the app ([^ ]+) is not impacted by global overrides$/) do |app_name|
+  with_overrides = $vm.execute_successfully(
+    "flatpak --installation=tails info --show-permissions #{app_name}",
+    user: LIVE_USER
+  ).stdout
+  global_overrides = '/home/amnesia/.local/share/flatpak/overrides/global'
+
+  # Get how it would be hadn't the global overrides been present
+  $vm.execute_successfully("mv #{global_overrides} /tmp/global", user: LIVE_USER)
+  without_overrides = $vm.execute_successfully(
+    "flatpak --installation=tails info --show-permissions #{app_name}",
+    user: LIVE_USER
+  ).stdout
+
+  # Put that file back
+  $vm.execute_successfully("mv /tmp/global #{global_overrides}", user: LIVE_USER)
+
+  assert_equal(with_overrides, without_overrides)
+end

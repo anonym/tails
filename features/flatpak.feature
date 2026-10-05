@@ -50,3 +50,8 @@ Feature: Installing and running Flatpak apps in Tails
     When the network is plugged
     And Tor is ready
     Then the "de" locale is present in the org.mozilla.thunderbird.Locale Flatpak extension after at most 600 seconds
+
+  Scenario: The global Flatpak overrides don't create problems to the pseudo-Flatpaks
+    Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
+    Then I verify the app org.boum.tails.TorBrowser is not impacted by global overrides
+    And I verify the app org.boum.tails.Celluloid is not impacted by global overrides
