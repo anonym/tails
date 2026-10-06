@@ -135,8 +135,16 @@ Given /^GNOME Software thinks it is after 06:00 but before 23:00$/ do
 end
 
 Then(/^I verify the app ([^ ]+) is not impacted by global overrides$/) do |app_name|
+  # The output by flatpak-info is not stable: fields are not sorted relatively to
+  # each other; fields which are semicolon-delimited lists are not sorted
+  # internally; trailing semicolon seems to be undefined.
+  # That's why we use desktop-file-change to_json: we don't really care about it
+  # being JSON, but it has the valuable side effect of normalizing the output.
+
+  cmd = "flatpak --installation=tails info --show-permissions #{app_name} | " \
+    '/usr/local/lib/desktop-file-change --file - to_json'
   with_overrides = $vm.execute_successfully(
-    "flatpak --installation=tails info --show-permissions #{app_name}",
+    cmd,
     user: LIVE_USER
   ).stdout
   global_overrides = '/home/amnesia/.local/share/flatpak/overrides/global'
@@ -144,12 +152,15 @@ Then(/^I verify the app ([^ ]+) is not impacted by global overrides$/) do |app_n
   # Get how it would be hadn't the global overrides been present
   $vm.execute_successfully("mv #{global_overrides} /tmp/global", user: LIVE_USER)
   without_overrides = $vm.execute_successfully(
-    "flatpak --installation=tails info --show-permissions #{app_name}",
+    cmd,
     user: LIVE_USER
   ).stdout
 
   # Put that file back
   $vm.execute_successfully("mv /tmp/global #{global_overrides}", user: LIVE_USER)
 
+  # Please note that in case it fails, cucumber will show a diff between JSON
+  # content.
+  # This JSON content is not the "real" content you actually want to change.
   assert_equal(with_overrides, without_overrides)
 end
