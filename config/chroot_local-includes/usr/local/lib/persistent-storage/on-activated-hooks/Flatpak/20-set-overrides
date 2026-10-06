@@ -217,7 +217,7 @@ overrideOtherApps() {
 
 # ensurePseudoFlatpakWorks will make sure that the metadata which are present in the pseudo-flatpak's manifest
 # are also explicitly set in our own override file.
-# This means that ~/.local/share/flatpak/overrides/global can't do any bad.
+# This means that ~/.local/share/flatpak/overrides/global can't remove permissions that our pseudo-Flatpak apps need.
 ensurePseudoFlatpakWorks() {
     app="$1"
     global_override="$HOME/.local/share/flatpak/overrides/${app}"
