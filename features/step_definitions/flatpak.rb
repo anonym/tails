@@ -134,7 +134,14 @@ Given /^GNOME Software thinks it is after 06:00 but before 23:00$/ do
   $vm.execute_successfully('systemctl --user daemon-reload', user: LIVE_USER)
 end
 
-Then(/^I verify the app ([^ ]+) is not impacted by global overrides$/) do |app_name|
+Then(/^no pseudo-flatpak is impacted by global overrides$/) do
+  cmd = 'find /var/lib/flatpak-tails/app/ -mindepth 1 -maxdepth 1 ' \
+    '-type d -printf "%f\n"'
+  pseudo_flatpaks = $vm.execute_successfully(cmd).stdout.split
+  pseudo_flatpaks.each { |app| test_app_permissions_vs_global_overrides(app) }
+end
+
+def test_app_permissions_vs_global_overrides(app_name)
   # The output by flatpak-info is not stable: fields are not sorted relatively to
   # each other; fields which are semicolon-delimited lists are not sorted
   # internally; trailing semicolon seems to be undefined.

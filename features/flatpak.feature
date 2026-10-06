@@ -53,5 +53,4 @@ Feature: Installing and running Flatpak apps in Tails
 
   Scenario: The global Flatpak overrides don't create problems to the pseudo-Flatpaks
     Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
-    Then I verify the app org.boum.tails.TorBrowser is not impacted by global overrides
-    And I verify the app org.boum.tails.Celluloid is not impacted by global overrides
+    Then no pseudo-flatpak is impacted by global overrides
