@@ -124,6 +124,12 @@ To install *Dangerzone* as additional software in Tails, you have to:
 
           /home/amnesia/.local/share/containers	source=podman
 
+   1. Add the following lines to store the configuration and state of
+      *Dangerzone* in your Persistent Storage.
+
+          /home/amnesia/.local/share/dangerzone	source=dangerzone-data
+          /home/amnesia/.config/dangerzone	source=dangerzone-config
+
    1. Save your changes and close the *Text Editor*.
 
 1. Execute the following commands to configure the *Dangerzone* repository as
@@ -177,15 +183,31 @@ To install *Dangerzone* as additional software in Tails, you have to:
 
 1. Choose **Apps&nbsp;▸ Office&nbsp;▸ Dangerzone** to open *Dangerzone*.
 
-   When opened for the first time, *Dangerzone* installs its container.
+   When opened for the first time, *Dangerzone* prompts you to [enable sandbox
+   updates](https://docs.dangerzone.rocks/latest/explanation/sandbox-updates/).
+   This is required to download the *Dangerzone* sandbox, where conversions take
+   place.
 
-   This operation can take several minutes.
+   Click **Yes, download sandbox and enable updates**.
 
-   After the setup finishes, *Dangerzone* opens.
+   [[!img updates.png class="screenshot" alt="Dangerzone asking: Download conversion sandbox?"]]
 
-   Click the button **Select suspicious documents**.
+   <div class="tip">
 
-   [[!img dangerzone.png class="screenshot" alt=""]]
+   <p>You can disable update checks at any time by clicking the **☰**  menu
+   in *Dangerzone* and unchecking *Check for updates*.</p>
+
+   <p>Alternatively, you can install the `dangerzone-full` package, which
+   includes the sandbox.</p>
+
+   </div>
+
+   The sandbox is downloaded through Tor, which can take several minutes. A
+   progress bar shows when the download is done. In the meantime, you can click
+   the **Select suspicious documents** button, or drag and drop a test document
+   onto the *Dangerzone* window.
+
+   [[!img dangerzone.png class="screenshot" alt="Dangerzone main window"]]
 
 1. Select a simple document to test the conversion process, like an empty
    *LibreOffice* document or an image.
