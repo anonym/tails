@@ -190,7 +190,8 @@ overrideGlobal() {
     # This is not commonly needed, and could be used for deanonymization
     flatpak --user override --system-no-talk-name=org.freedesktop.NetworkManager
 
-    # This is equivalent to having access to the whole DBus
+    # This would be equivalent to having access to the whole DBus: very few apps ask for that.
+    # We believe it won't do anything special for the apps that don't ask for that.
     flatpak --user override --no-talk-name=org.freedesktop.DBus
     flatpak --user override --system-no-talk-name=org.freedesktop.DBus
 
