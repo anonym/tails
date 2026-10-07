@@ -48,6 +48,9 @@ removeOverride() {
 }
 
 warnOverrides() {
+    # This function is *not* idempotent. To avoid multiple headers piling up on top, you *need* to call
+    # removeOverride.
+
     name="$1"
     path="${overrideDir}/$name"
     tmp=$(mktemp)
