@@ -101,7 +101,7 @@ overrideGlobal() {
     # canbus: irrelevant
     flatpak --user override --disallow=canbus
 
-    # shared=ipc is often included by apps because this will make X11 have better
+    # share=ipc is often included by apps because this will make X11 have better
     # performance.  However, it also gives access to other system functionalities, including ALSA audio, which
     # could allow unrestricted access to the microphone, probably not even resulting in an icon being visible
     # to the user.  We're disabling this because we're assuming that many apps won't really need it, but that
@@ -131,13 +131,13 @@ overrideGlobal() {
     flatpak --user override --nofilesystem=host
     # host-os: this is wider than host, because it includes the host's /usr/ and more; few applications use this
     flatpak --user override --nofilesystem=host-os
-    # home: Same as !host
+    # home: Same as host
     flatpak --user override --nofilesystem=home
-    # /home: same as !home
+    # /home: same as home
     flatpak --user override --nofilesystem=/home
-    # xdg-run/gvfs: similarly to !host, this would otherwise give access to every possible file
+    # xdg-run/gvfs: similarly to host, this would otherwise give access to every possible file
     flatpak --user override --nofilesystem=xdg-run/gvfs
-    # xdg-run/gvfsd: similarly to !host, this would otherwise give access to every possible file
+    # xdg-run/gvfsd: similarly to host, this would otherwise give access to every possible file
     flatpak --user override --nofilesystem=xdg-run/gvfsd
 
     # xdg-config: used by few applications, would give access to the configuration of *every* application
