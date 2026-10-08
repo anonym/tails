@@ -171,3 +171,18 @@ def test_app_permissions_vs_global_overrides(app_name)
   # This JSON content is not the "real" content you actually want to change.
   assert_equal(with_overrides, without_overrides)
 end
+
+Then(/^(.+) (doesn't |)have access to (.+)=(.+)$/) do |app_name, negate, field, value|
+  cmd = "flatpak --user info --show-permissions #{app_name} | " \
+    '/usr/local/lib/desktop-file-change --file - to_json'
+  permissions = JSON.parse($vm.execute_successfully(
+    cmd,
+    user: LIVE_USER
+  ).stdout)
+  actual_value = permissions.fetch('Context', {}).fetch(field, [])
+  if negate.empty?
+    assert_include(actual_value, value)
+  else
+    assert_not_include(actual_value, value)
+  end
+end

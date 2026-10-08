@@ -54,3 +54,10 @@ Feature: Installing and running Flatpak apps in Tails
   Scenario: The global Flatpak overrides don't create problems to the pseudo-Flatpaks
     Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
     Then no pseudo-flatpak is impacted by global overrides
+
+  Scenario: The Flatpak overrides are in effect
+    Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
+    When I start GNOME Software
+    And I install VLC using GNOME Software
+    Then the org.videolan.VLC Flatpak is installed after at most 600 seconds
+    And org.videolan.VLC doesn't have access to filesystems=host
