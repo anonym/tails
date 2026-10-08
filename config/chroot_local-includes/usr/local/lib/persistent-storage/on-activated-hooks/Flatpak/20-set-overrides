@@ -144,9 +144,10 @@ overrideGlobal() {
     flatpak --user override --nofilesystem=xdg-run/gvfsd
 
     # xdg-config: used by few applications, would give access to the configuration of *every* application
-    # Please note that this will not prevent the usage of xdg-config/YourApp; and no enforcement
-    # is made that an application only accesses its own configuration. That is, accessing xdg-config/OtherApp
-    # would be legit. Here, let's remember that our threat model ignores malicious apps.
+    # Please note that this rule will not prevent an app's manifest from asking access to xdg-config/YourApp;
+    # and no enforcement is made that an application only accesses its own configuration. That is, any app
+    # can, in its manifest, ask for access to xdg-config/AnyOtherApp.
+    # Here, let's remember that our threat model ignores malicious apps.
     flatpak --user override --nofilesystem=xdg-config
     # xdg-data: similar to xdg-config
     flatpak --user override --nofilesystem=xdg-data
