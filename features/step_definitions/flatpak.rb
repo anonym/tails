@@ -172,8 +172,9 @@ def test_app_permissions_vs_global_overrides(app_name)
   assert_equal(with_overrides, without_overrides)
 end
 
-Then(/^(.+) (doesn't |)have access to (.+)=(.+)$/) do |app_name, negate, field, value|
-  cmd = "flatpak --user info --show-permissions #{app_name} | " \
+Then(/^([^ ]+) (doesn't |)(have|has|ask|asks) access to (.+)=(.+)$/) do |app_name, negate, info_source, field, value|
+  source_flag = info_source.start_with?('ha') ? '--show-permissions' : '--show-metadata'
+  cmd = "flatpak --user info #{source_flag} #{app_name} | " \
     '/usr/local/lib/desktop-file-change --file - to_json'
   permissions = JSON.parse($vm.execute_successfully(
     cmd,

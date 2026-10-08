@@ -61,3 +61,7 @@ Feature: Installing and running Flatpak apps in Tails
     And I install VLC using GNOME Software
     Then the org.videolan.VLC Flatpak is installed after at most 600 seconds
     And org.videolan.VLC doesn't have access to filesystems=host
+    # Anti-test: check that the test above is not passing just because VLC
+    # *specifically* is not asking for filesystems=host anymore (ie: because its
+    # developers changed the app's manifest)
+    And org.videolan.VLC asks access to filesystems=host
