@@ -55,6 +55,15 @@ Feature: Installing and running Flatpak apps in Tails
     Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
     Then no pseudo-flatpak is impacted by global overrides
 
+  Scenario: The global Flatpak overrides don't create problems to Flatseal
+    Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
+    When I start GNOME Software
+    And I install Flatseal using GNOME Software
+    Then the com.github.tchx84.Flatseal Flatpak is installed after at most 600 seconds
+    # shared=ipc is only added to give better performance on X11, but
+    # we run Wayland so we don't need it
+    And com.github.tchx84.Flatseal is not impacted by global overrides except shared=ipc
+
   Scenario: The Flatpak overrides are in effect
     Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
     When I start GNOME Software

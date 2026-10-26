@@ -138,36 +138,60 @@ Then(/^no pseudo-flatpak is impacted by global overrides$/) do
   cmd = 'find /var/lib/flatpak-tails/app/ -mindepth 1 -maxdepth 1 ' \
     '-type d -printf "%f\n"'
   pseudo_flatpaks = $vm.execute_successfully(cmd).stdout.split
-  pseudo_flatpaks.each { |app| test_app_permissions_vs_global_overrides(app) }
+  pseudo_flatpaks.each do |app|
+    test_app_permissions_vs_global_overrides(app, installation: 'tails')
+  end
 end
 
-def test_app_permissions_vs_global_overrides(app_name)
+Then(/^(.+) is not impacted by global overrides(?: except (.+))$/) do |app_name, settings_list|
+  settings = settings_list.split(';').map { |s| s.split('=') }
+  test_app_permissions_vs_global_overrides(app_name) do |with, without|
+    settings.each do |key, value|
+      with['Context'][key] ||= []
+      with['Context'][key].push(value) unless with['Context'][key].include?(value)
+      with['Context'][key].sort!
+    end
+    [with, without]
+  end
+end
+
+def test_app_permissions_vs_global_overrides(app_name, installation: nil, &edit_results)
+  # The edit_results block is meant to be used by the caller to make it possible
+  # to ignore some parameters which we now are ok
+
   # The output by flatpak-info is not stable: fields are not sorted relatively to
   # each other; fields which are semicolon-delimited lists are not sorted
   # internally; trailing semicolon seems to be undefined.
   # That's why we use desktop-file-change to_json: we don't really care about it
   # being JSON, but it has the valuable side effect of normalizing the output.
 
-  cmd = "flatpak --installation=tails info --show-permissions #{app_name} | " \
+  installation_opt = installation.nil? ? '' : "--installation=#{installation}"
+
+  cmd = "flatpak #{installation_opt} info --show-permissions #{app_name} | " \
     '/usr/local/lib/desktop-file-change --file - to_json'
-  with_overrides = $vm.execute_successfully(
+  with_overrides = JSON.parse($vm.execute_successfully(
     cmd,
     user: LIVE_USER
-  ).stdout
+  ).stdout)
   global_overrides = '/home/amnesia/.local/share/flatpak/overrides/global'
 
   # Get how it would be hadn't the global overrides been present
   $vm.execute_successfully("mv #{global_overrides} /tmp/global", user: LIVE_USER)
-  without_overrides = $vm.execute_successfully(
+  without_overrides = JSON.parse($vm.execute_successfully(
     cmd,
     user: LIVE_USER
-  ).stdout
+  ).stdout)
+
+  unless edit_results.nil?
+    with_overrides, without_overrides = edit_results.call(with_overrides,
+                                                          without_overrides)
+  end
 
   # Put that file back
   $vm.execute_successfully("mv /tmp/global #{global_overrides}", user: LIVE_USER)
 
-  # Please note that in case it fails, cucumber will show a diff between JSON
-  # content.
+  # Please note that in case it fails, cucumber will show a diff between
+  # Ruby representation of the overrides, based on the JSON objects we have loaded.
   # This JSON content is not the "real" content you actually want to change.
   assert_equal(with_overrides, without_overrides)
 end
