@@ -199,9 +199,9 @@ overrideGlobal() {
     flatpak --user override --no-talk-name=org.freedesktop.DBus
     flatpak --user override --system-no-talk-name=org.freedesktop.DBus
 
-    # .StartTransientUnit() can be used for sandbox escape
-    flatpak --user override --no-talk-name=org.freedesktop.systemd1.Manager
-    flatpak --user override --system-no-talk-name=org.freedesktop.systemd1.Manager
+    # org.freedesktop.systemd1.Manager.StartTransientUnit() can be used for sandbox escape
+    flatpak --user override --no-talk-name=org.freedesktop.systemd1
+    flatpak --user override --system-no-talk-name=org.freedesktop.systemd1
 }
 
 overrideOtherApps() {
