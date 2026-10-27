@@ -202,6 +202,15 @@ overrideGlobal() {
     # org.freedesktop.systemd1.Manager.StartTransientUnit() can be used for sandbox escape
     flatpak --user override --no-talk-name=org.freedesktop.systemd1
     flatpak --user override --system-no-talk-name=org.freedesktop.systemd1
+
+    # We don't support Bluetooth anyway, so let's not even think about whether this has security implications,
+    # and just block straight away
+    flatpak --user override --no-talk-name=org.bluez
+    flatpak --user override --system-no-talk-name=org.bluez.obex
+
+    # Avahi is mostly about accessing services on LAN, which can pose a security risk
+    flatpak --user override --no-talk-name=org.freedesktop.Avahi
+    flatpak --user override --system-no-talk-name=org.freedesktop.Avahi
 }
 
 overrideOtherApps() {
