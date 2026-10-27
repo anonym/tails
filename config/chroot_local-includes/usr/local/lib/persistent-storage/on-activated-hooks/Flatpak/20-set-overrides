@@ -211,6 +211,10 @@ overrideGlobal() {
     # Avahi is mostly about accessing services on LAN, which can pose a security risk
     flatpak --user override --no-talk-name=org.freedesktop.Avahi
     flatpak --user override --system-no-talk-name=org.freedesktop.Avahi
+
+    # org.freedesktop.FileManager1 exposes methods (especially in org.gnome.Nautilus.FileOperations) which can
+    # be used for sandbox escape.
+    flatpak --user override --no-talk-name=org.freedesktop.FileManager1
 }
 
 overrideOtherApps() {
@@ -227,6 +231,12 @@ overrideOtherApps() {
 
     # Cryptomator uses .HostCommand() as a sandbox escape
     flatpak --user override --talk-name=org.freedesktop.Flatpak org.cryptomator.Cryptomator
+
+    # Cryptomator uses it to open the folder with the encrypted files.
+    # org.freedesktop.FileManager1 is pretty dangerous, which is why we globally block it; but for Cryptomator
+    # it wouldn't make the security any better, since it already has a sandbox escape via
+    # org.freedesktop.Flatpak.HostCommand()
+    flatpak --user override --no-talk-name=org.freedesktop.FileManager1 org.cryptomator.Cryptomator
 }
 
 # ensurePseudoFlatpakWorks will make sure that the metadata which are present in the pseudo-flatpak's manifest
