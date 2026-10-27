@@ -215,6 +215,10 @@ overrideGlobal() {
     # org.freedesktop.FileManager1 exposes methods (especially in org.gnome.Nautilus.FileOperations) which can
     # be used for sandbox escape.
     flatpak --user override --no-talk-name=org.freedesktop.FileManager1
+
+    # org.freedesktop.UDisks2 can write data to disks. This would violate the "leave no traces" promise we
+    # make to our users.
+    flatpak --user override --no-talk-name=org.freedesktop.UDisks2
 }
 
 overrideOtherApps() {
