@@ -216,7 +216,10 @@ overrideGlobal() {
     flatpak --user override --no-talk-name=org.freedesktop.FileManager1
 
     # org.freedesktop.UDisks2 can write data to disks. This would violate the "leave no traces" promise we
-    # make to our users.
+    # make to our users. polkit mediation is involved here, so it might be that there is actually no problem,
+    # but this would require a better understanding/testing. Conversely, no app in our benchmark requires
+    # access to org.freedesktop.UDisks2; and from a quick look at all the apps in flathub which do, none of
+    # them seem particularly compelling to Tails' users.
     flatpak --user override --system-no-talk-name=org.freedesktop.UDisks2
 }
 
