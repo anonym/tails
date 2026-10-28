@@ -242,7 +242,7 @@ overrideOtherApps() {
     # org.freedesktop.FileManager1 is pretty dangerous, which is why we globally block it; but for Cryptomator
     # it wouldn't make the security any better, since it already has a sandbox escape via
     # org.freedesktop.Flatpak.HostCommand()
-    flatpak --user override --no-talk-name=org.freedesktop.FileManager1 org.cryptomator.Cryptomator
+    flatpak --user override --talk-name=org.freedesktop.FileManager1 org.cryptomator.Cryptomator
 }
 
 # ensurePseudoFlatpakWorks will make sure that the metadata which are present in the pseudo-flatpak's manifest
