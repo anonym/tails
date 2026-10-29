@@ -142,6 +142,8 @@ overrideGlobal() {
     flatpak --user override --nofilesystem=host
     # host-os: this is wider than host, because it includes the host's /usr/ and more; few applications use this
     flatpak --user override --nofilesystem=host-os
+    # host-etc: provides access to /etc/; few applications use this
+    flatpak --user override --nofilesystem=host-etc
     # XXX: Forky: possibly add flatpak --user override --nofilesystem=host-root
     # home: Same as host
     flatpak --user override --nofilesystem=home
@@ -243,6 +245,10 @@ overrideOtherApps() {
     # happens in a Flatpak.HostCommand() (see below), which will run in the "normal" mount namespace, so the
     # rest of the app wants it, too.
     flatpak --user override --filesystem=host org.cryptomator.Cryptomator
+
+    # Cryptomator needs access to host-etc to "read system certificates".
+    # We haven't determined what this means exactly, and whether this is actually needed.
+    flatpak --user override --filesystem=host-etc:ro org.cryptomator.Cryptomator
 
     # Cryptomator uses .HostCommand() as a sandbox escape
     flatpak --user override --talk-name=org.freedesktop.Flatpak org.cryptomator.Cryptomator
