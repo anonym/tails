@@ -142,6 +142,7 @@ overrideGlobal() {
     flatpak --user override --nofilesystem=host
     # host-os: this is wider than host, because it includes the host's /usr/ and more; few applications use this
     flatpak --user override --nofilesystem=host-os
+    # XXX: Forky: possibly add flatpak --user override --nofilesystem=host-root
     # home: Same as host
     flatpak --user override --nofilesystem=home
     # /home: same as home
