@@ -99,6 +99,12 @@ overrideGlobal() {
     # cups: hopefully, the printing portal is enough for most well-behaved apps
     flatpak --user override --nosocket=cups
 
+    # REVIEW-ME: we'd like to block socket=pulseaudio, because it's really broad. However, it's required for
+    # every kind of audio interaction, so we can't really. It might be that a dedicated Audio portal
+    # will be available at some point, so please check if there's a chance we can block socket=pulseaudio by
+    # assuming that the specific portal is used instead by well-behaving apps
+    # https://github.com/flatpak/xdg-desktop-portal/discussions/1142
+
     # bluetooth: that's unsupported in Tails anyway
     flatpak --user override --disallow=bluetooth
     # devel: this is for ptrace and perf, which isn't useful for our personas
