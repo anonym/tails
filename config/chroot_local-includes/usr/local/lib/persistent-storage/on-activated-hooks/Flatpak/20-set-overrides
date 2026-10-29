@@ -96,6 +96,8 @@ overrideGlobal() {
     flatpak --user override --nosocket=session-bus
     # system-bus: unrestricted access to the system D-Bus.
     flatpak --user override --nosocket=system-bus
+    # cups: hopefully, the printing portal is enough for most well-behaved apps
+    flatpak --user override --nosocket=cups
 
     # bluetooth: that's unsupported in Tails anyway
     flatpak --user override --disallow=bluetooth
