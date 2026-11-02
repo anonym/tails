@@ -193,7 +193,8 @@ def test_app_permissions_vs_global_overrides(app_name, installation: nil, &edit_
   # Please note that in case it fails, cucumber will show a diff between
   # Ruby representation of the overrides, based on the JSON objects we have loaded.
   # This JSON content is not the "real" content you actually want to change.
-  assert_equal(with_overrides, without_overrides)
+  assert_equal(without_overrides, with_overrides,
+               "#{app_name}'s permissions are not honored due to our global overrides")
 end
 
 Then(/^([^ ]+) (doesn't |)(have|has|ask|asks) access to (.+)=(.+)$/) do |app_name, negate, info_source, field, value|
