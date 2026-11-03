@@ -205,6 +205,8 @@ overrideGlobal() {
     # even fallback to saving data in their own directory, which would persist instead.
     # That's at least not the case of Gajim, however.
     flatpak --user override --no-talk-name=org.freedesktop.secrets
+    # talk-name=org.gnome.keyring: just like org.freedesktop.secrets
+    flatpak --user override --no-talk-name=org.gnome.keyring
 
     # .HostCommand() method, which is a sandbox escape
     flatpak --user override --no-talk-name=org.freedesktop.Flatpak
@@ -265,6 +267,9 @@ overrideOtherApps() {
     # it wouldn't make the security any better, since it already has a sandbox escape via
     # org.freedesktop.Flatpak.HostCommand()
     flatpak --user override --talk-name=org.freedesktop.FileManager1 org.cryptomator.Cryptomator
+
+    # talk-name=org.gnome.keyring: XXX why are we allowing it, exactly?
+    flatpak --user override --talk-name=org.gnome.keyring org.cryptomator.Cryptomator
 }
 
 # ensurePseudoFlatpakWorks will make sure that the metadata which are present in the pseudo-flatpak's manifest
