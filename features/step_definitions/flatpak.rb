@@ -23,9 +23,22 @@ When /^I install (.*) using GNOME Software$/ do |term|
   try_for(10) { @gnome_software.focused_child.roleName == 'entry' }
   @gnome_software.focused_child.text = term
   @gnome_software.child(term, roleName: 'label').click
-  install_button = @gnome_software.button('Install')
-  try_for(10) { install_button.sensitive? }
-  install_button.click
+
+  # The "Install" button comes and go: it's shown at first, then it disappears,
+  # then it's shown again. This means it's easy to try to click it too early.
+  # This try_for block will attempt to find the right time to do it.
+  try_for(20) do
+    install_button = @gnome_software.button('Install')
+    # Let's wait for the Install button to be ready, and for the Cancel button to
+    # disappear
+    if install_button.sensitive? &&
+       !@gnome_software.child?('Cancel', retry: false, roleName: 'button')
+      # You might think that calling .click can be put outside of this loop,
+      # but because of the "volatile" status of the Install button, this would
+      # mean that we're calling it too early.
+      install_button.click
+    end
+  end
 end
 
 When /^I uninstall (.*) using GNOME Software$/ do |app_name|
