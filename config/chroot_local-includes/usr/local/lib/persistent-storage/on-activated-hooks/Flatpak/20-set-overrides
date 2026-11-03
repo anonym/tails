@@ -290,6 +290,7 @@ ensurePseudoFlatpakWorks() {
         import-section \
         'Session Bus Policy' \
         <(flatpak info --show-metadata "${app}")
+    # We're not importing 'System Bus Policy' right now, even though we could.
 }
 
 getPseudoFlatpaks() {
