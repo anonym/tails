@@ -164,10 +164,17 @@ overrideGlobal() {
     # can, in its manifest, ask for access to xdg-config/AnyOtherApp.
     # Here, let's remember that our threat model ignores malicious apps.
     flatpak --user override --nofilesystem=xdg-config
+    # ~/.config: access to the configuration (and, sometimes, data) of many applications
+    flatpak --user override --nofilesystem='~/.config'
     # xdg-data: similar to xdg-config
     flatpak --user override --nofilesystem=xdg-data
+    # ~/.local/share: access to data of many applications, including Flatpak overrides themselves;
+    # write access to this directory means the application can change every other permission,
+    # which leads to a full sandbox escape
+    flatpak --user override --nofilesystem='~/.local/share'
     # xdg-cache: similar to xdg-config, and even less consequential
     flatpak --user override --nofilesystem=xdg-cache
+    flatpak --user override --nofilesystem='~/.cache'
 
     # Some filesystem paths are also listed, based on a survey of commonly listed filesystem permissions; this
     # list cannot be exhaustive of course, see the threat model above
@@ -180,12 +187,6 @@ overrideGlobal() {
     flatpak --user override --nofilesystem='~/.config/dconf'
     # ~/.var/app: flatpak data of other applications
     flatpak --user override --nofilesystem='~/.var/app'
-    # ~/.config: access to the configuration (and, sometimes, data) of many applications
-    flatpak --user override --nofilesystem='~/.config'
-    # ~/.local/share: access to data of many applications, including Flatpak overrides themselves;
-    # write access to this directory means the application can change every other permission,
-    # which leads to a full sandbox escape
-    flatpak --user override --nofilesystem='~/.local/share'
 
     # Writing to dconf is not needed in most cases (see
     # https://docs.flatpak.org/en/latest/sandbox-permissions.html#dconf-access)
