@@ -155,6 +155,8 @@ overrideGlobal() {
     flatpak --user override --nofilesystem=xdg-run/gvfs
     # xdg-run/gvfsd: similarly to host, this would otherwise give access to every possible file
     flatpak --user override --nofilesystem=xdg-run/gvfsd
+    # xdg-run/systemd: access to the user's systemd bus is rarely needed and yields code execution
+    flatpak --user override --nofilesystem=xdg-run/systemd
 
     # xdg-config: used by few applications, would give access to the configuration of *every* application
     # Please note that this rule will not prevent an app's manifest from asking access to xdg-config/YourApp;
