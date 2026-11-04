@@ -301,7 +301,7 @@ overrideOtherApps() {
 ensurePseudoFlatpakWorks() {
     app="$1"
     global_override="$HOME/.local/share/flatpak/overrides/${app}"
-    touch "${global_override}"
+    echo -n >"${global_override}"
     /usr/local/lib/desktop-file-change --file "${global_override}" \
         import-section \
         Context \
