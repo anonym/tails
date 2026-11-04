@@ -180,7 +180,7 @@ overrideGlobal() {
     # list cannot be exhaustive of course, see the threat model above
     # ~/.gnupg: access to GnuPG keys
     flatpak --user override --nofilesystem='~/.gnupg'
-    # xdg-run/gnupg: access to GnuPG keys; some applications asks for it (even Gajim, which is part of our
+    # xdg-run/gnupg: access to GnuPG sockets; some applications asks for it (even Gajim, which is part of our
     # benchmark) but we assume that encrypting IM messages with OpenPGP is a rarely used feature.
     flatpak --user override --nofilesystem='xdg-run/gnupg'
     # ~/.config/dconf: equivalent to code execution outside of the sandbox
