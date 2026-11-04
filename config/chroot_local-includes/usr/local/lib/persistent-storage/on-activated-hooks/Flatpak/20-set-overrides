@@ -201,6 +201,15 @@ overrideGlobal() {
     # This is necessary to talk to gvfs daemons, which could lead to the application being able to read/write
     # files outside of the sandbox.
     flatpak --user override --no-talk-name='org.gtk.vfs.*'
+    # Let's also expand the glob (which is used by most apps) to the possible bus names this implies, in case
+    # some application directly asks access for that
+    flatpak --user override --no-talk-name=org.gtk.vfs.AfcVolumeMonitor
+    flatpak --user override --no-talk-name=org.gtk.vfs.Daemon
+    flatpak --user override --no-talk-name=org.gtk.vfs.GPhoto2VolumeMonitor
+    flatpak --user override --no-talk-name=org.gtk.vfs.GoaVolumeMonitor
+    flatpak --user override --no-talk-name=org.gtk.vfs.MTPVolumeMonitor
+    flatpak --user override --no-talk-name=org.gtk.vfs.Metadata
+    flatpak --user override --no-talk-name=org.gtk.vfs.UDisks2VolumeMonitor
 
     # talk-name=org.freedesktop.secrets will let the application read/write secrets... including those of
     # other apps. Therefore, we block it. It's sad that some applications (including Gajim) won't save
