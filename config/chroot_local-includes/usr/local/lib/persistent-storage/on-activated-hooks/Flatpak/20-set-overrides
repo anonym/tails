@@ -305,11 +305,11 @@ ensurePseudoFlatpakWorks() {
     /usr/local/lib/desktop-file-change --file "${global_override}" \
         import-section \
         Context \
-        <(flatpak info --show-metadata "${app}")
+        <(flatpak --installation=tails info --show-metadata "${app}")
     /usr/local/lib/desktop-file-change --file "${global_override}" \
         import-section \
         'Session Bus Policy' \
-        <(flatpak info --show-metadata "${app}")
+        <(flatpak --installation=tails info --show-metadata "${app}")
     # We're not importing 'System Bus Policy' right now, even though we could.
 }
 
