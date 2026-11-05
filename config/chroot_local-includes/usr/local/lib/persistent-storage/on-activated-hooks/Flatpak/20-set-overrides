@@ -309,14 +309,17 @@ ensurePseudoFlatpakWorks() {
     app="$1"
     global_override="$HOME/.local/share/flatpak/overrides/${app}"
     echo -n >"${global_override}"
+
+    # The --installation=tails flag does *not* mean that $HOME/.local/share/flatpak/overrides/global is
+    # ignored
     /usr/local/lib/desktop-file-change --file "${global_override}" \
         import-section \
         Context \
-        <(flatpak --installation=tails info --show-metadata "${app}")
+        <(flatpak --installation=tails info --show-permissions "${app}")
     /usr/local/lib/desktop-file-change --file "${global_override}" \
         import-section \
         'Session Bus Policy' \
-        <(flatpak --installation=tails info --show-metadata "${app}")
+        <(flatpak --installation=tails info --show-permissions "${app}")
     # We're not importing 'System Bus Policy' right now, even though we could.
 }
 
@@ -324,8 +327,21 @@ getPseudoFlatpaks() {
     find /var/lib/flatpak-tails/app/ -mindepth 1 -maxdepth 1 -type d -printf '%f\n'
 }
 
-# Global overrides apply to every app
+# Let's remove overrides:
+#  - first of all, we don't want them to be persisted by the user. removing that at every boot is a good way
+#  to prevent this
+#  - also, ensurePseudoFlatpakWorks relies on this
 removeOverride global
+
+# What we will do has *global* effect, which means that our installation=tails is not immune to that.
+# For this reason, we enforce rules for our own pseudo-flatpaks.
+# But for this to work, we need to do this *before* overrideGlobal is applied, because the way
+# ensurePseudoFlatpakWorks would be influenced by that.
+while read -r appName; do
+    ensurePseudoFlatpakWorks "${appName}"
+done < <(getPseudoFlatpaks)
+
+# Global overrides apply to every app
 overrideGlobal
 warnOverrides global
 
@@ -341,12 +357,6 @@ warnOverrides io.github.tobagin.karere
 warnOverrides org.signal.Signal
 
 overrideSignal
-
-# What we just did has *global* effect, which means that our installation=tails is not immune to that.
-# For this reason, we enforce rules for our own pseudo-flatpaks
-while read -r appName; do
-    ensurePseudoFlatpakWorks "${appName}"
-done < <(getPseudoFlatpaks)
 
 # Some other important apps require permissions that we don't want to grant to *every* app.
 # When we learn about it, if we deem it safe enough, we make exceptions and
