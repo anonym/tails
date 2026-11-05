@@ -266,6 +266,13 @@ overrideGlobal() {
     flatpak --user override --system-no-talk-name=org.freedesktop.UDisks2
 }
 
+overrideSignal() {
+    # Hide the plaintext password store warning on Signal start-up
+    # (tails#21892): it's irrelevant in Tails, since this data lives
+    # on the encrypted Persistent Storage anyway.
+    flatpak --user override --env=SIGNAL_DISABLE_ENCRYPTION_WARNING=1 org.signal.Signal
+}
+
 overrideOtherApps() {
     # Needed for all access to both project files and media
     flatpak --user override --filesystem=host org.pitivi.Pitivi
@@ -332,6 +339,8 @@ removeOverride org.signal.Signal
 warnOverrides chat.delta.desktop
 warnOverrides io.github.tobagin.karere
 warnOverrides org.signal.Signal
+
+overrideSignal
 
 # What we just did has *global* effect, which means that our installation=tails is not immune to that.
 # For this reason, we enforce rules for our own pseudo-flatpaks
