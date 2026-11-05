@@ -264,6 +264,28 @@ overrideGlobal() {
     # access to org.freedesktop.UDisks2; and from a quick look at all the apps in flathub which do, none of
     # them seem particularly compelling to Tails' users.
     flatpak --user override --system-no-talk-name=org.freedesktop.UDisks2
+
+}
+
+# atomicOverride is a wrapper for other functions which mostly call flatpak override.
+# With this wrapper, the changes are (at file-level) atomic.
+# Given this explanation, it's easy to think that this is very magic and will work wonderfully in so many
+# cases, but it actually has an important limitation: if you start from a non-empty override, this wrapper
+# will discard any content in that file.
+# So if you want to use it for anything else than overrideGlobal, please make sure this will do what you want
+# it to do.
+# So why keep it as a function if that's not generic at all? Well, it makes the atomicity-logic more compact
+# and easier to understand and arguably easier to reason about.
+atomicOverride() {
+    overrideTmpDir=$(mktemp -d)
+    export XDG_DATA_HOME="${overrideTmpDir}"
+
+    "$@"
+
+    # Second part of our atomic
+    mv "${overrideTmpDir}/flatpak/overrides/*" "$HOME/.local/share/flatpak/overrides/"
+    rm -rf "${overrideTmpDir}"
+    unset XDG_DATA_HOME
 }
 
 overrideSignal() {
@@ -342,7 +364,7 @@ while read -r appName; do
 done < <(getPseudoFlatpaks)
 
 # Global overrides apply to every app
-overrideGlobal
+atomicOverride overrideGlobal
 warnOverrides global
 
 # For suggested apps, we don't (easily) allow the user to persist their configuration.
