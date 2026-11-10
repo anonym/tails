@@ -1,7 +1,7 @@
 # vim: tabstop=8 expandtab shiftwidth=4 softtabstop=4
 
 import re
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from operator import itemgetter
 
 from tailslib.git import Git
@@ -92,7 +92,9 @@ class ActiveBranches(Git):
         }
 
     def active_branches(self):
-        since = int((datetime.now() - timedelta(days=self.active_days)).timestamp())
+        since = int(
+            (datetime.now(tz=UTC) - timedelta(days=self.active_days)).timestamp()
+        )
         branches = list(
             set(
                 list(ActiveBranches.ALWAYS_ACTIVE_BRANCHES)
