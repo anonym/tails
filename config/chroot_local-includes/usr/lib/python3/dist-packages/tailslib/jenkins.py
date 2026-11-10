@@ -6,20 +6,27 @@ from datetime import datetime, timedelta
 from operator import itemgetter
 from tailslib.git import Git
 
-# These will result in "fake" custom branches. Each member results in
-# a copy of the active branch with "project_name" equal to
-# "base_project_name", with the other key-value pairs overwritten by
-# those in the custom branch's dictionary.
+# Each entry describes a rule that will create a "fake" custom branch
+# for branches matching the "match_rule" regexp. These fake custom
+# branches are modified as follows:
+# - its key-value pairs are overwritten by those in the custom
+#   branch.
+# - its string values are format()ed with the key-value pairs of the
+#   original branch, which is mostly useful for giving the custom
+#   branches project names that are based on the original name.
+# - a "custom_config" may be supplied which will be used by
+#   generate_tails_iso_jobs.py from puppet-control.git to overwrite
+#   the default values it sets for the generated jenkins job.
 custom_branches = [
     {
-        "base_project_name": "stable",
-        "project_name": "stable-flatpak",
+        "match_rule": "^stable$",
+        "project_name": "{project_name}-flatpak",
         "recipients": "whoever_broke_the_build",
         "custom_config": {
             "default_extra_suite_args": " --extra-boot-options flatpak ",
             "build_triggers": [{"timed": "@daily"}],
         },
-    }
+    },
 ]
 
 
@@ -57,14 +64,15 @@ class ActiveBranches(Git):
         git_branches = [self.job_params(branch) for branch in self.active_branches()]
         all_branches = git_branches.copy()
         for custom_branch in custom_branches:
-            new_branch = next(
-                b.copy()
-                for b in git_branches
-                if b["project_name"] == custom_branch["base_project_name"]
-            )
-            new_branch.update(custom_branch)
-            del new_branch["base_project_name"]
-            all_branches.append(new_branch)
+            for branch in git_branches:
+                if re.match(custom_branch["match_rule"], branch["branch_name"]):
+                    new_branch = branch.copy()
+                    new_branch.update(custom_branch)
+                    del new_branch["match_rule"]
+                    for k, v in new_branch.items():
+                        if isinstance(v, str):
+                            new_branch[k] = v.format(**branch)
+                    all_branches.append(new_branch)
         return sorted(all_branches, key=itemgetter("branch_name"))
 
     def job_params(self, branch):
