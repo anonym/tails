@@ -27,6 +27,13 @@ custom_branches = [
             "build_triggers": [{"timed": "@daily"}],
         },
     },
+    {
+        "match_rule": ".*(flatpak|gnome-software).*",
+        "project_name": "{project_name}-flatpak",
+        "custom_config": {
+            "default_extra_suite_args": " --extra-boot-options flatpak ",
+        },
+    },
 ]
 
 
