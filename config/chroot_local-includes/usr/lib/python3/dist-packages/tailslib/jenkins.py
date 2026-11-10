@@ -1,9 +1,9 @@
 # vim: tabstop=8 expandtab shiftwidth=4 softtabstop=4
 
 import re
-
 from datetime import datetime, timedelta
 from operator import itemgetter
+
 from tailslib.git import Git
 
 # Each entry describes a rule that will create a "fake" custom branch
