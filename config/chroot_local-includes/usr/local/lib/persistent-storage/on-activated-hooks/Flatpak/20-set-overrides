@@ -200,6 +200,10 @@ overrideGlobal() {
     # ~/.var/app: flatpak data of other applications
     flatpak --user override --nofilesystem='~/.var/app'
 
+    # Only flatseal we'll need access to this paths, so we'll do that there
+    flatpak --user override --nofilesystem='~/.local/share/flatpak/overrides'
+    flatpak --user override --nofilesystem=xdg-data/flatpak/overrides
+
     # Writing to dconf is not needed in most cases (see
     # https://docs.flatpak.org/en/latest/sandbox-permissions.html#dconf-access)
     # and can lead to code execution outside of the sandbox
@@ -293,6 +297,12 @@ atomicOverride() {
     unset XDG_DATA_HOME
 }
 
+overrideFlatseal() {
+    # Flatseal legitimately asks for this permission: after all, it's the only reason why the user installed
+    # it.
+    flatpak --user override --filesystem=xdg-data/flatpak/overrides com.github.tchx84.Flatseal
+}
+
 overrideSignal() {
     # Hide the plaintext password store warning on Signal start-up
     # (tails#21892): it's irrelevant in Tails, since this data lives
@@ -380,10 +390,15 @@ warnOverrides global
 removeOverride chat.delta.desktop
 removeOverride io.github.tobagin.karere
 removeOverride org.signal.Signal
+# Flatseal is not a suggested app, but we treat is as such
+removeOverride com.github.tchx84.Flatseal
+
+overrideFlatseal
 
 warnOverrides chat.delta.desktop
 warnOverrides io.github.tobagin.karere
 warnOverrides org.signal.Signal
+warnOverrides com.github.tchx84.Flatseal
 
 overrideSignal
 
