@@ -283,7 +283,7 @@ atomicOverride() {
     "$@"
 
     # Second part of our atomic
-    mv "${overrideTmpDir}/flatpak/overrides/*" "$HOME/.local/share/flatpak/overrides/"
+    mv "${overrideTmpDir}/flatpak/overrides/*" "$overrideDir"
     rm -rf "${overrideTmpDir}"
     unset XDG_DATA_HOME
 }
@@ -329,7 +329,7 @@ overrideOtherApps() {
 # This means that ~/.local/share/flatpak/overrides/global can't remove permissions that our pseudo-Flatpak apps need.
 ensurePseudoFlatpakWorks() {
     app="$1"
-    global_override="$HOME/.local/share/flatpak/overrides/${app}"
+    global_override="${overrideDir}/${app}"
     echo -n >"${global_override}"
 
     # The --installation=tails flag does *not* mean that $HOME/.local/share/flatpak/overrides/global is
