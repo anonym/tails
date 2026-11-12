@@ -349,6 +349,8 @@ getPseudoFlatpaks() {
     find /var/lib/flatpak-tails/app/ -mindepth 1 -maxdepth 1 -type d -printf '%f\n'
 }
 
+mkdir -p "$overrideDir"
+
 # Let's remove overrides:
 #  - first of all, we don't want them to be persisted by the user. removing that at every boot is a good way
 #  to prevent this
