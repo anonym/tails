@@ -283,8 +283,12 @@ atomicOverride() {
 
     "$@"
 
+    overrides=$(find "${overrideTmpDir}/flatpak/overrides/" -type f -printf '%p ')
+    if [ -z "$overrides" ]; then
+        echo "Warning: no overrides have been found after running $*" >&2
+    fi
     # Second part of our atomic
-    mv "${overrideTmpDir}/flatpak/overrides/*" "$overrideDir"
+    find "${overrideTmpDir}/flatpak/overrides/" -type f -exec mv {} "$overrideDir" \;
     rm -rf "${overrideTmpDir}"
     unset XDG_DATA_HOME
 }
