@@ -214,6 +214,8 @@ overrideGlobal() {
     flatpak --user override --no-talk-name='org.gtk.vfs.*'
     # Let's also expand the glob (which is used by most apps) to the possible bus names this implies, in case
     # some application directly asks access for that
+    # REVIEW-ME: please expand org.gtk.vfs.* again by looking at busctl --user list | grep org.gtk.vfs from a
+    # running Tail
     flatpak --user override --no-talk-name=org.gtk.vfs.AfcVolumeMonitor
     flatpak --user override --no-talk-name=org.gtk.vfs.Daemon
     flatpak --user override --no-talk-name=org.gtk.vfs.GPhoto2VolumeMonitor
