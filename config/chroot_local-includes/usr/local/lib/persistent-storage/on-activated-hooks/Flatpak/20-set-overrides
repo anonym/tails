@@ -35,6 +35,7 @@
 set -eu -o pipefail
 
 if [ "$(id -u)" -eq 0 ]; then
+    cd /
     exec runuser -u amnesia "$0"
 fi
 
