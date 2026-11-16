@@ -5,6 +5,7 @@
 Retrieve the list of packages saved by apt_hook_pre, filter packages not
 interesting and pass the resulting list to the appropriate method.
 """
+
 import argparse
 import fcntl
 import gettext
@@ -203,7 +204,9 @@ def handle_removed_packages(packages: set[str]):
             remove_additional_packages(packages)
         except Exception as e:
             logging.exception("failed to remove additional Debian packages")
-            notify_failure(_("The configuration of your additional Debian packages failed."))
+            notify_failure(
+                _("The configuration of your additional Debian packages failed.")
+            )
             raise e
 
 
