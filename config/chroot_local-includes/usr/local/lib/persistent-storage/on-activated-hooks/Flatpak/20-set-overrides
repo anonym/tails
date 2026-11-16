@@ -199,7 +199,7 @@ overrideGlobal() {
     # ~/.var/app: flatpak data of other applications
     flatpak --user override --nofilesystem='~/.var/app'
 
-    # Only flatseal we'll need access to this paths, so we'll do that there
+    # Only flatseal will need access to these paths, so we'll do that there
     flatpak --user override --nofilesystem='~/.local/share/flatpak/overrides'
     flatpak --user override --nofilesystem=xdg-data/flatpak/overrides
 
@@ -214,7 +214,7 @@ overrideGlobal() {
     # Let's also expand the glob (which is used by most apps) to the possible bus names this implies, in case
     # some application directly asks access for that
     # REVIEW-ME: please expand org.gtk.vfs.* again by looking at busctl --user list | grep org.gtk.vfs from a
-    # running Tail
+    # running Tails
     flatpak --user override --no-talk-name=org.gtk.vfs.AfcVolumeMonitor
     flatpak --user override --no-talk-name=org.gtk.vfs.Daemon
     flatpak --user override --no-talk-name=org.gtk.vfs.GPhoto2VolumeMonitor
