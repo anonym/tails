@@ -26,8 +26,8 @@ _ = gettext.gettext
 
 
 def upgrade_additional_packages():
-    """Subcommand which upgrades all additional packages."""
-    logging.info("Starting to upgrade additional software...")
+    """Subcommand which upgrades all additional Debian packages."""
+    logging.info("Starting to upgrade additional Debian packages...")
 
     if not has_additional_packages_list():
         return True
@@ -83,11 +83,11 @@ def upgrade_additional_packages():
 
 
 def install_additional_packages(upgrade_mode=False):
-    """Subcommand which activates and installs all additional packages.
+    """Subcommand which activates and installs all additional Debian packages.
 
     If upgrade_mode is True, don't attempt to restore old apt lists and don't
     notify the user using desktop notifications."""
-    logging.info("Starting to install additional software...")
+    logging.info("Starting to install additional Debian packages...")
 
     if not has_additional_packages_list():
         return True

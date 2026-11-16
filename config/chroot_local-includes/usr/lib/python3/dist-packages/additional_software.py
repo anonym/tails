@@ -1,4 +1,4 @@
-"""Tails Additional Software configuration file management."""
+"""Tails additional Debian packages configuration file management."""
 
 import gettext
 import grp
@@ -64,7 +64,7 @@ def has_additional_packages_list():
         logging.warning(e)
         return False
     if os.path.isfile(packages_list_path):
-        logging.info("Found additional packages list.")
+        logging.info("Found additional Debian packages list.")
         return True
     else:
         logging.warning("Warning: no configuration file found.")
@@ -106,7 +106,7 @@ def get_packages_list_path(return_nonexistent=False):
 
 
 def get_additional_packages() -> set[str]:
-    """Return the list of all additional packages configured."""
+    """Return the list of all additional Debian packages configured."""
     packages = set()
     try:
         with open(get_packages_list_path()) as f:
@@ -121,13 +121,13 @@ def get_additional_packages() -> set[str]:
 
 
 def add_additional_packages(new_packages: set[str]) -> None:
-    """Add packages to additional packages configuration.
+    """Add packages to additional Debian packages configuration.
 
-    Add the packages to additional packages configuration.
+    Add the packages to additional Debian packages configuration.
 
     The new_packages argument should be a set of packages names.
     """
-    logging.info("Adding to additional packages list: %s", ",".join(new_packages))
+    logging.info("Adding to additional Debian packages list: %s", ",".join(new_packages))
     packages = get_additional_packages()
     # The list of packages was initially provided by apt after installing them,
     # so we don't check the names.
@@ -137,13 +137,13 @@ def add_additional_packages(new_packages: set[str]) -> None:
 
 
 def remove_additional_packages(old_packages: set[str]) -> None:
-    """Remove packages from additional packages configuration.
+    """Remove packages from additional Debian packages configuration.
 
-    Removes the packages from additional packages configuration.
+    Removes the packages from additional Debian packages configuration.
 
     The old_packages argument should be a list of packages names.
     """
-    logging.info("Removing from additional packages list: %s", ",".join(old_packages))
+    logging.info("Removing from additional Debian packages list: %s", ",".join(old_packages))
     packages = get_additional_packages()
     # The list of packages was initially provided by apt after removing them,
     # so we don't check the names.
@@ -261,7 +261,7 @@ def notify_failure(summary, details=None):
 
 
 def show_system_log():
-    """Show additional packages configuration window."""
+    """Show additional Debian packages configuration window."""
     run_with_user_env(
         "/usr/local/bin/gtk-abspath-launch",
         "/usr/share/applications/org.gnome.TextEditor.desktop",
@@ -270,7 +270,7 @@ def show_system_log():
 
 
 def show_configuration_window():
-    """Show additional packages configuration window."""
+    """Show additional Debian packages configuration window."""
     run_with_user_env(
         "/usr/local/bin/gtk-abspath-launch",
         "/usr/share/applications/org.boum.tails.AdditionalSoftware.desktop",
@@ -278,7 +278,7 @@ def show_configuration_window():
 
 
 def setup_additional_packages():
-    """Enable additional software in persistence."""
+    """Enable additional Debian packages in persistence."""
     subprocess.check_call(
         ["/usr/local/lib/tpscli", "ensure-is-active", "AdditionalSoftware"]
     )
