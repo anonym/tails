@@ -42,7 +42,7 @@ def upgrade_additional_packages():
     if apt_get_returncode:
         logging.warning("Warning: the update failed.")
         notify_failure(
-            _("The check for upgrades of your additional software failed"),
+            _("The check for upgrades of your additional Debian packages failed"),
             _(
                 "Please check your network connection, "
                 "restart Tails, or read the system log to "
@@ -54,7 +54,7 @@ def upgrade_additional_packages():
         logging.info("The upgrade was successful.")
     else:
         notify_failure(
-            _("The upgrade of your additional software failed"),
+            _("The upgrade of your additional Debian packages failed"),
             _(
                 "Please check your network connection, "
                 "restart Tails, or read the system log to "
@@ -124,7 +124,7 @@ def install_additional_packages(upgrade_mode=False):
     installing_notification_id: int | None = None
     if not upgrade_mode:
         installing_notification_id = notify(
-            _("Installing your additional software from persistent storage..."),
+            _("Installing your additional Debian packages from the Persistent Storage..."),
             _("This can take several minutes."),
             return_id=True,
         )
@@ -143,7 +143,7 @@ def install_additional_packages(upgrade_mode=False):
         if not upgrade_mode:
             if installing_notification_id is not None:
                 _close_notification(installing_notification_id)
-            notify_failure(_("The installation of your additional software failed"))
+            notify_failure(_("The installation of your additional Debian packages failed"))
         return False
     else:
         logging.info("Installation completed successfully.")
@@ -155,10 +155,10 @@ def install_additional_packages(upgrade_mode=False):
             # return until the notification is clicked. The notification
             # process could be detached, and handle the "configure" action
             # itself.
-            #  if _notify(_("Additional software installed successfully"),
+            #  if _notify(_("Additional Debian packages installed successfully"),
             #             accept_label=_("Configure")):
             #      show_configuration_window()
-            notify(_("Additional software installed successfully"))
+            notify(_("Additional Debian packages installed successfully"))
         return True
 
 

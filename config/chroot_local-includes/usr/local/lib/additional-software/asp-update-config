@@ -31,11 +31,11 @@ def ask_permission_to_enable_additional_software_for_thunderbird():
     return notify(
         title=_("Thunderbird Migration"),
         body=_(
-            "You should install Thunderbird as additional software. "
+            "You should install Thunderbird as an additional Debian package. "
             "Thunderbird is no longer included by default since "
             "Tails 7.8 (May 2026).",
         ),
-        accept_label=_("Install as Additional Software"),
+        accept_label=_("Install as Additional Debian Package"),
         documentation_target="doc/anonymous_internet/thunderbird/additional_software",
         urgent=True,
     )
@@ -92,7 +92,7 @@ def handle_thunderbird_migration():
             notify(
                 title=_("Thunderbird Migration"),
                 body=_(
-                    "Tails failed to install Thunderbird as additional software. "
+                    "Tails failed to install Thunderbird as additional Debian package. "
                     "Thunderbird is no longer included by default since "
                     "Tails 7.8 (May 2026).",
                 ),
@@ -138,7 +138,7 @@ def handle_thunderbird_migration():
         notify(
             title=_("Thunderbird Migration"),
             body=_(
-                "Tails failed to install Thunderbird as additional software. "
+                "Tails failed to install Thunderbird as additional Debian package. "
                 "Thunderbird is no longer included by default since "
                 "Tails 7.8 (May 2026).",
             ),

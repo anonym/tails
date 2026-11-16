@@ -54,12 +54,12 @@ def handle_installed_packages(packages: set[str]):
         # Translators: Don't translate {packages}, it's a placeholder and will
         # be replaced.
         if notify(
-            _("Add {packages} to your additional software?").format(
+            _("Add {packages} to your additional Debian packages?").format(
                 packages=_format_iterable(packages)
             ),
             _(
-                "To install it automatically from your persistent "
-                "storage when starting Tails."
+                "To install it automatically from your Persistent "
+                "Storage when starting Tails."
             ),
             _("Install Every Time"),
             _("Install Only Once"),
@@ -71,7 +71,7 @@ def handle_installed_packages(packages: set[str]):
             except Exception as e:
                 logging.exception("failed to add additional Debian packages")
                 notify_failure(
-                    _("The configuration of your additional software failed.")
+                    _("The configuration of your additional Debian packages failed.")
                 )
                 raise e
     elif has_persistence():
@@ -92,13 +92,13 @@ def handle_installed_packages(packages: set[str]):
         # Translators: Don't translate {packages}, it's a placeholder and will
         # be replaced.
         if notify(
-            _("Add {packages} to your additional software?").format(
+            _("Add {packages} to your additional Debian packages?").format(
                 packages=_format_iterable(packages)
             ),
             _(
                 "To install it automatically when starting Tails, you "
                 "can create a Persistent Storage and activate the "
-                "<b>Additional Software</b> feature."
+                "<b>Debian Packages</b> feature."
             ),
             _("Create Persistent Storage"),
             _("Install Only Once"),
@@ -109,7 +109,7 @@ def handle_installed_packages(packages: set[str]):
             except Exception as e:
                 logging.exception("failed to create Persistent Storage")
                 notify_failure(
-                    _("The configuration of your additional software failed."),
+                    _("The configuration of your additional Debian packages failed."),
                     _("Creating your Persistent Storage failed."),
                 )
                 raise e
@@ -187,7 +187,7 @@ def handle_removed_packages(packages: set[str]):
     # Translators: Don't translate {packages}, it's a placeholder and will be
     # replaced.
     if notify(
-        _("Remove {packages} from your additional software?").format(
+        _("Remove {packages} from your additional Debian packages?").format(
             packages=_format_iterable(packages)
         ),
         # Translators: Don't translate {packages}, it's a placeholder
@@ -203,7 +203,7 @@ def handle_removed_packages(packages: set[str]):
             remove_additional_packages(packages)
         except Exception as e:
             logging.exception("failed to remove additional Debian packages")
-            notify_failure(_("The configuration of your additional software failed."))
+            notify_failure(_("The configuration of your additional Debian packages failed."))
             raise e
 
 

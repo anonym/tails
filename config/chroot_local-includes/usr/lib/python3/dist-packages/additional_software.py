@@ -239,15 +239,15 @@ def notify_failure(summary, details=None):
         # Translators: Don't translate {details}, it's a placeholder and will
         # be replaced.
         details = _(
-            "{details} Please check your list of additional "
-            "software or read the system log to "
+            "{details} Please check your list of additional Debian "
+            "packages or read the system log to "
             "understand the problem."
         ).format(details=details)
 
     else:
         details = _(
-            "Please check your list of additional "
-            "software or read the system log to "
+            "Please check your list of additional Debian "
+            "packages or read the system log to "
             "understand the problem."
         )
 
