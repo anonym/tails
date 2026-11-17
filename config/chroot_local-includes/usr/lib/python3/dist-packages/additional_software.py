@@ -5,17 +5,16 @@ import grp
 import logging
 import os
 import os.path
-import tempfile
-import uuid
-from pathlib import Path
 import pwd
 import re
 import subprocess
+import tempfile
+import uuid
+from pathlib import Path
 
 import systemd.journal
-
 from tailslib import PERSISTENT_STORAGE_USERNAME
-from tailslib.persistence import get_persistence_path, PERSISTENCE_DIR
+from tailslib.persistence import PERSISTENCE_DIR, get_persistence_path
 from tailslib.utils import run_with_user_env
 
 PACKAGES_STATE_DIR = "/run/live-additional-software/packages"

@@ -16,26 +16,24 @@ import sys
 import time
 from pathlib import Path
 
-import apt.cache
-
 import additional_software
+import apt.cache
 from additional_software import (
+    ASP_STATE_INSTALLER_ASKED,
     add_additional_packages,
     notify,
     notify_failure,
-    ASP_STATE_INSTALLER_ASKED,
     remove_additional_packages,
     setup_additional_packages,
 )
 from tailslib.locale import apply_selected_locale
 from tailslib.persistence import (
-    has_unlocked_persistence,
+    additional_software_persistence_feature_is_active,
     has_persistence,
+    has_unlocked_persistence,
     is_tails_media_writable,
     spawn_tps_frontend,
-    additional_software_persistence_feature_is_active,
 )
-
 
 apply_selected_locale()
 gettext.textdomain("tails")

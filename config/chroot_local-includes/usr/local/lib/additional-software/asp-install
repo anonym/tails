@@ -10,12 +10,12 @@ import subprocess
 
 import additional_software
 from additional_software import (
-    notify_failure,
+    APT_LISTS_DIR,
     OLD_APT_LISTS_DIR,
     get_additional_packages,
     has_additional_packages_list,
     notify,
-    APT_LISTS_DIR,
+    notify_failure,
 )
 from tailslib import LIVE_USERNAME
 from tailslib.locale import apply_selected_locale
@@ -238,9 +238,7 @@ def _close_notification(notification_id):
             "/bin/sudo",
             "-u",
             LIVE_USERNAME,
-            "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus".format(
-                uid=pwd.getpwnam(LIVE_USERNAME).pw_uid
-            ),
+            f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{pwd.getpwnam(LIVE_USERNAME).pw_uid}/bus",
             "gdbus",
             "call",
             "--session",
