@@ -1,0 +1,63 @@
+[[!meta title="Tails 7.17.1"]]
+[[!meta date="Tue, 17 Nov 2026 00:00:00 +0000"]]
+[[!pagetemplate template="news.tmpl"]]
+[[!tag announce]]
+
+This release is an emergency release to fix a critical security vulnerability
+in *uBlock Origin*, an ad blocking extension in *Tor Browser*.
+
+<h1 id="changes">Changes and updates</h1>
+
+- Remove *uBlock Origin* temporarily, which fixes a major [[one-click universal
+  XSS|https://iter.ca/post/ubo-uxss/]]. Using this vulnerability, a website
+  could insert arbitrary JavaScript into any other website.
+
+  For example, if a malicious website tricks you into clicking on their
+  website, it could modify the behavior of any other website that you visit
+  afterwards and steal or manipulate data from that second website.
+
+  <div class="attack">
+
+  <p>This attack is relatively easy for any website that you visit to perform.
+  We are not aware of this attack being used in practice so far.</p>
+
+  </div>
+
+  You can test this attack on this [[demo
+  page|https://lootdest.pages.dev/demo]].
+
+  Both the *Standard* and *Safer* security levels of *Tor Browser* are
+  affected. The *Safest* security level is not affected. Restarting Tails
+  deletes any malicious configuration of *uBlock Origin* inserted by this
+  vulnerability.
+
+  We will add *uBlock Origin* back to Tails next week in Tails 7.18.
+
+- Update the *Linux* kernel to 6.12.117 and some firmware packages. This
+  improves support for newer hardware, including graphics cards, Wi-Fi, and
+  more.
+
+<h1 id="get">Get Tails 7.17.1</h1>
+
+## To upgrade your Tails USB stick and keep your Persistent Storage
+
+- Automatic upgrades are available from Tails 7.0 or later to 7.17.1.
+
+- If you cannot do an automatic upgrade or if Tails fails to start after an
+  automatic upgrade, please try to do a [[manual upgrade|doc/upgrade/#manual]].
+
+## To install Tails 7.17.1 on a new USB stick
+
+Follow our [[installation instructions|install]].
+
+<div class="caution"><p>The Persistent Storage on the USB stick will be lost if
+you install instead of upgrading.</p></div>
+
+## To download only
+
+If you don't need installation or upgrade instructions, you can download
+Tails 7.17.1 directly:
+
+- [[For USB sticks (USB image)|install/download]]
+
+- [[For DVDs and virtual machines (ISO image)|install/download-iso]]
