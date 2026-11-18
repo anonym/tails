@@ -338,6 +338,12 @@ overrideOtherApps() {
 
     # talk-name=org.gnome.keyring: XXX why are we allowing it, exactly?
     flatpak --user override --talk-name=org.gnome.keyring org.cryptomator.Cryptomator
+
+    # VLC would still play video without share=ipc, but the user-experience would be better: as an example,
+    # resizing the window will make some part of the window black. That's related to the fact that VLC is
+    # using x11.
+    # REVIEW-ME: check if VLC is not asking for x11 anymore; if that's the case, consider removing ipc, too.
+    flatpak --user override --share=ipc org.videolan.VLC
 }
 
 # ensurePseudoFlatpakWorks will make sure that the metadata which are present in the pseudo-flatpak's manifest
