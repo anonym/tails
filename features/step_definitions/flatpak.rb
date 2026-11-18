@@ -37,6 +37,12 @@ When /^I install (.*) using GNOME Software$/ do |term|
       # but because of the "volatile" status of the Install button, this would
       # mean that we're calling it too early.
       install_button.click
+
+      # After clicking, we want to verify that the "Install" button has been converted
+      # into a Cancel button, and there is a "Preparing…" label below it. If this
+      # doesn't happen, then this means that the previous click has been lost, and the
+      # try_for should do another round.
+      @gnome_software.child('Preparing…')
     end
   end
 end
