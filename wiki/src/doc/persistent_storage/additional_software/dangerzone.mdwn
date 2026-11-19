@@ -124,6 +124,12 @@ To install *Dangerzone* as additional software in Tails, you have to:
 
           /home/amnesia/.local/share/containers	source=podman
 
+   1. Add the following lines to store the configuration and state of
+      *Dangerzone* in your Persistent Storage.
+
+          /home/amnesia/.local/share/dangerzone	source=dangerzone-data
+          /home/amnesia/.config/dangerzone	source=dangerzone-config
+
    1. Save your changes and close the *Text Editor*.
 
 1. Execute the following commands to configure the *Dangerzone* repository as
@@ -177,15 +183,26 @@ To install *Dangerzone* as additional software in Tails, you have to:
 
 1. Choose **Apps&nbsp;▸ Office&nbsp;▸ Dangerzone** to open *Dangerzone*.
 
-   When opened for the first time, *Dangerzone* installs its container.
-
-   This operation can take several minutes.
-
-   After the setup finishes, *Dangerzone* opens.
-
-   Click the button **Select suspicious documents**.
+   When opened for the first time, *Dangerzone* asks you to download the
+   conversion sandbox and [enable
+   updates](https://docs.dangerzone.rocks/latest/explanation/sandbox-updates/).
+   This secure sandbox is where conversion takes place.
 
    [[!img dangerzone.png class="screenshot" alt=""]]
+
+1. Click **Yes, download sandbox and enable updates**.
+
+   Downloading the sandbox can take several minutes.
+
+   <div class="tip">
+
+   <p>If you want to disable sandbox updates in the future, choose
+   [[!img lib/open-menu.png link="no" class="symbolic" alt="Push-Button Menu"]] and
+   deselect the option <b>Check for updates</b>.</p>
+
+   </div>
+
+1. Click the button **Select suspicious documents**.
 
 1. Select a simple document to test the conversion process, like an empty
    *LibreOffice* document or an image.
