@@ -10,6 +10,8 @@
 
 https://tails.net/contribute/how/documentation/release_notes/
 
+cc @comms
+
 /label ~"To Do"
 /label ~"Core Work:Technical writing"
 /label ~"T:End-user documentation"
