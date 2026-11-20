@@ -48,7 +48,7 @@ class TorConfiguration(Feature):
 
 class AdditionalSoftware(Feature):
     Id = "AdditionalSoftware"
-    translatable_name = "Additional Software"
+    translatable_name = "Debian Packages"
     Bindings = (
         Binding("apt/cache", "/var/cache/apt/archives"),
         Binding("apt/lists", "/var/lib/apt/lists"),
