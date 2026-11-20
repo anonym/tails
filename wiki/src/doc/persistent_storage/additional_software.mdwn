@@ -45,7 +45,7 @@ Be careful about what you install
 <div class="caution">
 
 <p>The packages included in Tails are carefully tested for security.
-Installing additional packages might break the security built into Tails. For
+Installing additional Debian packages might break the security built into Tails. For
 example, installing OpenVPN might modify the firewall rules that Tails uses to
 force network traffic to go through Tor.</p>
 
@@ -65,8 +65,8 @@ If you are unsure:
 - Only applications that are packaged for Debian can be installed and they are
   under [[public scrutiny|doc/about/trust#trust_debian]].
 
-Examples of additional useful software
-======================================
+Examples of useful additional Debian packages
+=============================================
 
 - [*Thunderbird*](https://www.thunderbird.net/), an email client with support for OpenPGP and RSS and Atom news feeds
 
@@ -111,8 +111,8 @@ Portuguese, Russian, Turkish, and Simplified Chinese.
 
   [List of available *Hunspell* dictionaries](https://packages.debian.org/search?keywords=hunspell&searchon=names&suite=stable&section=all)
 
-Installing additional software
-==============================
+Installing additional Debian packages
+=====================================
 
 To install a package using *Synaptic*:
 
@@ -136,13 +136,13 @@ To install a package using *Synaptic*:
 
 </div>
 
-Installing additional software automatically when starting Tails
-----------------------------------------------------------------
+Installing additional Debian packages automatically when starting Tails
+-----------------------------------------------------------------------
 
-To install an additional package automatically when starting Tails:
+To install an additional Debian package automatically when starting Tails:
 
-1. Turn on the [[Additional
-   Software|persistent_storage/configure#additional_software]] feature of the
+1. Turn on the [[Debian
+   Packages|persistent_storage/configure#additional_software]] feature of the
    Persistent Storage.
 
 1. Install the package using *Synaptic* or
@@ -168,8 +168,8 @@ To install an additional package automatically when starting Tails:
 The same package can be reinstalled faster for some time because you
 won't have to download it again.
 
-Using additional software
-=========================
+Using additional Debian packages
+================================
 
 Once installed, applications usually work
 out of the box.
@@ -179,7 +179,7 @@ additional configuration and network access.
 Additional configuration
 ------------------------
 
-To save the configuration of additional software across different Tails
+To save the configuration of additional Debian packages across different Tails
 sessions, you can use the [[Dotfiles|persistent_storage/configure#dotfiles]]
 feature of the Persistent Storage.
 
@@ -189,7 +189,7 @@ features.
 
 <h2 id="network">Network access</h2>
 
-Additional software automatically uses the Tor network to connect to the
+Additional Debian packages automatically uses the Tor network to connect to the
 Internet, even if you have not configured it to do so.
 
 Still, note that:
@@ -202,23 +202,23 @@ Still, note that:
 
 - Tails blocks IPv6 connections.
 
-- Additional software uses different Tor circuits
+- Additional Debian packages use different Tor circuits
   for each destination IP and port, a feature called *stream isolation*.
 
-Checking your list of additional software
-=========================================
+Checking your list of additional Debian packages
+================================================
 
 To see which packages are installed automatically every time you start Tails,
-choose **Apps&nbsp;▸ System Tools&nbsp;▸ Additional Software**.
+choose **Apps&nbsp;▸ System Tools&nbsp;▸ Additional Debian Packages**.
 
 Click the **[[!img lib/window-close.png class="symbolic" link="no" alt=""]]**
 button to remove a package from the list.
 
 The same list is also available from the Persistent Storage settings, by clicking on the
-[[!img lib/emblem-system.png class="symbolic" link="no"]] button of the **Additional Software** feature.
+[[!img lib/emblem-system.png class="symbolic" link="no"]] button of the **Debian Packages** feature.
 
-Removing additional software
-============================
+Removing additional Debian packages
+===================================
 
 When you installed the package, if you chose:
 
@@ -226,9 +226,9 @@ When you installed the package, if you chose:
 
 - **Install Every Time**, you can remove it either:
 
-  - Using *Additional Software*:
+  - Using *Additional Debian Packages*:
 
-    1. Choose **Apps&nbsp;▸ System Tools&nbsp;▸ Additional Software**.
+    1. Choose **Apps&nbsp;▸ System Tools&nbsp;▸ Additional Debian Packages**.
 
     1. Click the **[[!img lib/window-close.png class="symbolic" link="no" alt=""]]**
        to the right of the name of the package.
@@ -249,7 +249,7 @@ When you installed the package, if you chose:
   - From the command line using `apt`.
 
   After the package is removed, a notification appears to ask if you want to
-  remove this package from your list of additional software.
+  remove this package from your list of additional Debian packages.
 
   [[!img remove.png class="screenshot" alt=""]]
 
@@ -278,7 +278,7 @@ submitted to public scrutiny.</p>
 Tails and might install software that has not even been approved by Debian. Be even more careful
 with what you install.</p>
 
-<p>This step is usually not needed to install additional software and might be necessary
+<p>This step is usually not needed to install additional Debian packages and might be necessary
 only in very rare occasions.</p>
 
 </div>
