@@ -18,6 +18,7 @@ recent_torbrowser_tarballs() {
         echo "query ${u}" >&2
         elinks -no-numbering -dump "$u" | sed -e "s+^+[${u//+/ }]+"
     done |
+        grep -v -w noscript/ |
         grep -F -e "${TBB_VERSION?}" -e "$(date +%F)" -e "$(date +%F -d yesterday)" --color=always
 }
 
