@@ -318,10 +318,10 @@ overrideOtherApps() {
     # Needed to save project files
     flatpak --user override --filesystem=host org.shotcut.Shotcut # codespell:ignore shotcut
 
-    # Cryptomator needs to access the whole host, or it won't mount; presumably, it's because the mount
+    # Without "home", Cryptomator wouldn't mount; presumably, it's because the mount
     # happens in a Flatpak.HostCommand() (see below), which will run in the "normal" mount namespace, so the
     # rest of the app wants it, too.
-    flatpak --user override --filesystem=host org.cryptomator.Cryptomator
+    flatpak --user override --filesystem=home org.cryptomator.Cryptomator
 
     # Cryptomator needs access to host-etc to "read system certificates".
     # We haven't determined what this means exactly, and whether this is actually needed.
