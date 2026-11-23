@@ -12,14 +12,18 @@ for i in $(seq --equal-width 1 20); do
         tbbUrls+=("https://${buildserver}/~"{boklm,ma1,morgan,pierov}'/builds/torbrowser/release/unsigned/')
     fi
 done
+
+recent_torbrowser_tarballs() {
+    for u in "${tbbUrls[@]}"; do
+        echo "query ${u}" >&2
+        elinks -no-numbering -dump "$u" | sed -e "s+^+[${u//+/ }]+"
+    done |
+        grep -F -e "${TBB_VERSION?}" -e "$(date +%F)" -e "$(date +%F -d yesterday)" --color=always
+}
+
 echo "Scanning " "${tbbUrls[@]}"
 while true; do
-    if (
-        for u in "${tbbUrls[@]}"; do
-            echo "query ${u}" >&2
-            elinks -no-numbering -dump "$u" | sed -e "s+^+[${u//+/ }]+"
-        done
-    ) | grep -F -e "${TBB_VERSION?}" -e "$(date +%F)" -e "$(date +%F -d yesterday)" --color=always; then
+    if recent_torbrowser_tarballs; then
         echo FOUND
         notify-send "Found Tor Browser tarball"
         break
