@@ -1,8 +1,123 @@
 tails (7.18) UNRELEASED; urgency=medium
 
-  * Dummy entry for next release.
+  * Upgrade Linux to 6.12.118-1 (DSA 6652-1)
 
- -- intrigeri <intrigeri@debian.org>  Tue, 17 Nov 2026 15:05:13 +0000
+  * Upgrade to Tor Browser 16.0.3 based on Firefox ESR 153.8 (tails/tails!3465)
+
+    Closes issues:
+      - Upgrade to Tor Browser 16.0.3 based on Firefox ESR 153.8 (tails/tails#21948)
+      - Refresh `about:tor` patches for Tails 7.18 (tails/tails#21949)
+
+    Commits:
+      - Upgrade Tor Browser to 16.0.3-build1 (refs: tails#21948)
+      - Tor Browser: refresh custom about:tor patches onto tor-
+        browser-153.8.0esr-16.0-1-build2
+      - bin/wait-for-tor-browser-tarball: ignore noscript false positives
+      - bin/wait-for-tor-browser-tarball: refactor
+      - CI: run all tests for 21948-tor-browser-16.0.3
+
+  * Upgrade the Tor client to 0.4.9.17 (tails/tails!3455)
+
+    Closes issues:
+      - Upgrade to tor 0.4.9.17 (tails/tails#21912)
+
+    Commits:
+      - Upgrade tor to 0.4.9.17
+      - Set this branch to run all tests
+
+  * Upgrade to Trixie 13.8 (fixes OnionShare chat) (tails/tails!3461)
+
+    Closes issues:
+      - Upgrade to Trixie 13.8 (tails/tails#21624)
+      - Onionshare Chat does not work in Tails 7.14+ (tails/tails#21833)
+
+    Commits:
+      - Update to an APT snapshot that actually has the 13.8 point release
+      - Bump APT snapshots for Vagrant build box
+      - Bump 'debian' APT snapshot to upgrade to Trixie 13.8
+      - Set this branch to run all tests
+
+  * Put Comms in the loop for releases (tails/tails!3459)
+
+    Commits:
+      - Put Comms in the loop for release notes
+      - Announce upcoming emergency releases to Comms
+      - Announce upcoming planned releases to Comms
+
+  * Change labels, while preparing for bigger changes to Persistent Storage and
+    Flatpak (tails/tails!3453)
+
+    Commits:
+      - Change labels which explain the persistent storage
+
+  * Upgrade Chutney (2026Q4) (tails/tails!3444)
+
+    Closes issues:
+      - Upgrade Chutney (2026Q4) (tails/tails#21768)
+
+    Commits:
+      - Upgrade Chutney (2026Q4)
+
+  * Upgrade Chutney (2026Q4) (tails/chutney!9)
+
+    Commits:
+      - Use the tor we build instead of debian pkg
+      - Add a job to build tor
+      - Move tor version vars to top-level
+      - ssh launcher: set environment variables using wrapper script
+      - Launcher: pass through cwd
+      - shadow.wrap_cmd_in_running_network: tolerate rpyc shutdown errors
+      - CI: test networks without TestingTorNetwork
+      - shadow: use a much longer stop-time
+      - shadow: drop heartbeats
+      - torrc: clean up stale comments and add safety check for voting interval
+      - Use same parameters for the first voting interval as others
+      - Relax V3AuthVoteDelay and V3AuthDistDelay when using longer voting intervals
+      - scale bootstrap polling times with voting interval
+      - Add option to disable TestingTorNetwork via CHUTNEY_TESTING_TOR_NETWORK
+      - bump shadow
+      - bump tor
+      - ci: bump from debian bookworm to trixie
+      - Bump arti to current release 2.8.0
+      - Bump rust to current stable 1.99.1
+      - add tests for arti StatusWatcher and fix bugs
+      - Move arti StatusWatcher to a util module
+      - TestOnionDescStatusWatcher: test that we ignore extra upload and wanted lines
+      - OnionDescStatusWatcher: Add missing 100x multiplier in percent status
+      - Flesh out TestBootstrapStatusWatcher, start TestOnionDescStatusWatcher
+      - Start TestBootstrapStatusWatcher, and fix missing file bug
+      - Move tor log tailers to util module
+      - LocalArtiNodeController: encapsulate status-watching and use LineTailer
+      - Refactor: encapsulate bootstrap tailing state into BootstrapStatusWatcher
+      - LocalNodeController: don't parse the log for oniondesc updates for non-hs
+      - Refactor: encapsulate oniondesc tailing state into OnionDescStatusWatcher
+      - Use LineTailer in LocalNodeController
+      - Move unit tests under the `tests` directory
+      - unit-tests.sh: discover and run 'unittest' tests
+      - Add chutney.util.tail.LineTailer
+      - shadow helper: kill rpyc servers on completion
+      - chutney networks: run formatter
+      - use_as_module test: start authorites in separate launch_phase
+      - Built-in networks: start authorities in their own launch_phase
+      - chutney-script test: make multi-phase compatible
+      - networks: use parent node to deduplicate options
+      - networks: break up node list generation
+      - networks: refactor to specialize from parent node
+      - Remove .travis.yml
+      - Relicense under BSD-3-Clause
+
+  * Jenkins lib: create custom branches enabling the flatpak feature flag for all
+    flatpak related branches (tails/tails!3432)
+
+    Commits:
+      - Disable jenkins builds/tests for 21583-flatpak-projects-on-jenkins
+      - Fix Ruff DTZ005
+      - ruff format
+      - Jenkins lib: create custom branches enabling the flatpak feature flag for all
+        flatpak related branches
+      - Jenkins lib: generalize custom branch machinery (refs: tails/tails#21583)
+
+ -- Tails developers <foundations@tails.net>  Tue, 24 Nov 2026 09:36:59 +0000
 
 tails (7.17.1) unstable; urgency=medium
 
