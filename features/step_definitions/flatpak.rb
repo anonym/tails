@@ -224,15 +224,25 @@ def test_app_permissions_vs_global_overrides(app_name, installation: nil, &edit_
                "#{app_name}'s permissions are not honored due to our global overrides")
 end
 
-Then(/^([^ ]+) (doesn't |)(have|has|ask|asks) access to (.+)=(.+)$/) do |app_name, negate, info_source, field, value|
-  source_flag = info_source.start_with?('ha') ? '--show-permissions' : '--show-metadata'
+def flatpak_app_access(app_name, ask_or_has, field)
+  source_flag = if ask_or_has == :has
+                  '--show-permissions'
+                else
+                  '--show-metadata'
+                end
   cmd = "flatpak --user info #{source_flag} #{app_name} | " \
     '/usr/local/lib/desktop-file-change --file - to_json'
   permissions = JSON.parse($vm.execute_successfully(
     cmd,
     user: LIVE_USER
   ).stdout)
-  actual_value = permissions.fetch('Context', {}).fetch(field, [])
+  permissions.fetch('Context', {}).fetch(field, [])
+end
+
+Then(/^([^ ]+) (doesn't |)(have|has|ask|asks) access to (.+)=(.+)$/) do |app_name, negate, info_source, field, value|
+  actual_value = flatpak_app_access(
+    app_name, info_source.start_with?('ha') ? :has : :asks, field
+  )
   if negate.empty?
     assert_include(actual_value, value)
   else
