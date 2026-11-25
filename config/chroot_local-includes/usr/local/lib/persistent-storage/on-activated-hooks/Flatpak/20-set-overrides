@@ -322,6 +322,13 @@ overrideOtherApps() {
     # happens in a Flatpak.HostCommand() (see below), which will run in the "normal" mount namespace, so the
     # rest of the app wants it, too.
     flatpak --user override --filesystem=home org.cryptomator.Cryptomator
+    # This is needed for Cryptomator to be able to actually mount the directory.
+    # The way it works is very surprising, so read this carefully: yes, Cryptomator is never asking for this
+    # permission, so the fact that we need to give it this permission looks strange. The thing is, that even
+    # though we're allowing filesystem=home for Cryptomator, this doesn't make the global
+    # --nofilesystem=xdg-data disappear.
+    flatpak --user override --filesystem=xdg-data org.cryptomator.Cryptomator
+    flatpak --user override --filesystem='~/.local/share' org.cryptomator.Cryptomator
 
     # Cryptomator needs access to host-etc to "read system certificates".
     # We haven't determined what this means exactly, and whether this is actually needed.
