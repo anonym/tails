@@ -279,7 +279,7 @@ Then /^the system only established connections with my email server$/ do
 end
 
 Given(/^Thunderbird is installed$/) do
-  # Avoid having to deal with the Additional Software notification
+  # Avoid having to deal with the Additional Debian Packages notification
   # obscuring bits of UI that we need to interact with in following
   # steps: this is a "Given" step, so we don't need to replicate
   # exactly what a user would do.

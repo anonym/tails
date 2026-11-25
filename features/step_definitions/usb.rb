@@ -346,12 +346,12 @@ def pretend_migration_has_succeeded(migration_id)
   )
 end
 
-Given /^I create a persistent partition( with the default settings)?( for Additional Software)?( using the wizard that was already open)?$/ do |default_settings, asp, dontrun|
-  # When creating a persistent partition for Additional Software, we
+Given /^I create a persistent partition( with the default settings)?( for Additional Debian Packages)?( using the wizard that was already open)?$/ do |default_settings, asp, dontrun|
+  # When creating a persistent partition for Additional Debian Packages, we
   # want to use the default settings.
   default_settings = true if asp
 
-  mode = asp ? ' for Additional Software' : ''
+  mode = asp ? ' for Additional Debian Packages' : ''
   step "I try to create a persistent partition#{mode}#{dontrun}"
 
   # Check that the Persistent Storage was created by checking that the
@@ -370,7 +370,7 @@ Given /^I create a persistent partition( with the default settings)?( for Additi
   pretend_migration_has_succeeded('21375-thunderbird-iteration-1')
 end
 
-Given /^I try to create a persistent partition( for Additional Software)?( using the wizard that was already open)?$/ do |asp, dontrun|
+Given /^I try to create a persistent partition( for Additional Debian Packages)?( using the wizard that was already open)?$/ do |asp, dontrun|
   unless asp || dontrun
     launch_persistent_storage
   end
