@@ -119,7 +119,7 @@ def handle_installed_packages(packages: set[str]):
     else:  # It's impossible to have a persistent storage
         logging.warning("Cannot create Persistent Storage on this media.")
         if not os.path.isfile(ASP_STATE_INSTALLER_ASKED):
-            open(ASP_STATE_INSTALLER_ASKED, "a").close()
+            Path(ASP_STATE_INSTALLER_ASKED).touch()
             # Translators: Don't translate {packages}, it's a placeholder and
             # will be replaced.
             notify(
