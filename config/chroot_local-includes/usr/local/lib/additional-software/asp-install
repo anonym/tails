@@ -108,10 +108,10 @@ def install_additional_packages(upgrade_mode=False):
         logging.warning("Found a copy of old APT lists, restoring it.")
         try:
             restore_old_apt_lists()
-        except Exception as e:
-            logging.warning(
+        except Exception:
+            logging.exception(
                 "Restoring old APT lists failed with %r, "
-                "deleting them and proceeding anyway.", e
+                "deleting them and proceeding anyway.",
             )
         # In all cases, delete the old APT lists: if they could be
         # restored we don't need them anymore (and we don't want to
