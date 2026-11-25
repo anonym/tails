@@ -32,6 +32,10 @@ gettext.textdomain("tails")
 _ = gettext.gettext
 
 
+# set_up_logging() fixes the problem LOG015 is about
+# ruff: noqa: LOG015
+
+
 class ASPError(Exception):
     """Base class for exceptions raised by"""
 

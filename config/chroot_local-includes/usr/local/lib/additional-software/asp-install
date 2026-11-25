@@ -25,6 +25,10 @@ gettext.textdomain("tails")
 _ = gettext.gettext
 
 
+# set_up_logging() fixes the problem LOG015 is about
+# ruff: noqa: LOG015
+
+
 def upgrade_additional_packages():
     """Subcommand which upgrades all additional Debian packages."""
     logging.info("Starting to upgrade additional Debian packages...")

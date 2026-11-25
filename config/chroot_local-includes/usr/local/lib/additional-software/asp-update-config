@@ -26,6 +26,10 @@ gettext.textdomain("tails")
 _ = gettext.gettext
 
 
+# set_up_logging() fixes the problem LOG015 is about
+# ruff: noqa: LOG015
+
+
 def ask_permission_to_enable_additional_software_for_thunderbird():
     return notify(
         title=_("Thunderbird Migration"),

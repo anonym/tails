@@ -42,6 +42,10 @@ _ = gettext.gettext
 LOCK_FILE = "/run/live-additional-software/handle-package-changes-lock"
 
 
+# set_up_logging() fixes the problem LOG015 is about
+# ruff: noqa: LOG015
+
+
 def handle_installed_packages(packages: set[str]):
     """Configure packages as additional Debian packages if the user wants to.
 
