@@ -54,6 +54,8 @@ Feature: Installing and running Flatpak apps in Tails
   Scenario: The global Flatpak overrides don't create problems to the pseudo-Flatpaks
     Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
     Then no pseudo-flatpak is impacted by global overrides
+    # see https://tails.net/contribute/design/Flatpak/#flatpak-6994
+    And no pseudo-flatpak has access to broad filesystem permissions
 
   Scenario: The global Flatpak overrides don't create problems to Flatseal
     Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected

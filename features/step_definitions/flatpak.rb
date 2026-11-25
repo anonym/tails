@@ -159,6 +159,16 @@ def pseudo_flatpaks
   $vm.execute_successfully(cmd).stdout.split
 end
 
+Then(/^no pseudo-flatpak has access to broad filesystem permissions$/) do
+  broad_permissions = ['host', 'home', '/home']
+  pseudo_flatpaks.each do |app|
+    fs_access = flatpak_app_access(app, :has, 'filesystem')
+    broad_permissions.each do |p|
+      assert_not_include(fs_access, p)
+    end
+  end
+end
+
 Then(/^no pseudo-flatpak is impacted by global overrides$/) do
   pseudo_flatpaks.each do |app|
     test_app_permissions_vs_global_overrides(app, installation: 'tails')
