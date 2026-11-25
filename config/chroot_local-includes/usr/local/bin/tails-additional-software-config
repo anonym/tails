@@ -146,7 +146,7 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
     def update_packages_list(self):
         try:
             packages = self.get_config_func()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             self.__show_exception_dialog(
                 _("Failed to read additional Debian packages configuration"), e
             )
