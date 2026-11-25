@@ -249,13 +249,13 @@ def main():
 
     logging.info("Examining package changes")
 
-    installed_packages = list()
+    installed_packages = []
     installed_packages_file = Path(args.installed)
     if installed_packages_file.exists():
         installed_packages = installed_packages_file.read_text().splitlines()
         installed_packages_file.unlink()
 
-    removed_packages = list()
+    removed_packages = []
     removed_packages_file = Path(args.removed)
     if removed_packages_file.exists():
         removed_packages = removed_packages_file.read_text().splitlines()
