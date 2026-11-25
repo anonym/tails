@@ -104,6 +104,47 @@ We document and maintain our per-permission reasoning in our
   prepared to accept more limitations and greater burden, in exchange for extra
   safety, than the general population.
 
+<a id="flatpak-6994"></a>
+
+- Given SUBDIR ∈ DIR and `--filesystem=DIR`,
+  an `--nofilesystem=SUBDIR` override masks `SUBDIR`
+
+  For example, we grant Cryptomator `--filesystem=home`. But globally we have
+  `--nofilesystem=xdg-data`, aka. `~/.local/share`. If we did only that, flatpak
+  would mount a tmpfs over `~/.local/share` for Cryptomator, effectively denying
+  it access to the host's `~/.local/share`, which is a problem because
+  Cryptomator actually needs access to that directory. So we had to *also* grant
+  Cryptomator `--filesystem=xdg-data`, to cancel the global
+  `--nofilesystem=xdg-data`.
+
+  At the time we implemented our initial set of permissions, the Flatpak
+  documentation did not accurately describe this behavior, which we reported
+  in <https://github.com/flatpak/flatpak/issues/6994>.
+
+  In practice, this only matters when all these conditions are met:
+
+   - We allow a broad filesystem permission for a given app, e.g. `home`,
+     `host*`, or `/home`.
+
+     This is quite rare: we do it for a few apps that really need it and that
+     we'd rather not break completely.
+
+   - We block a subset of that broad filesystem permission, because we deem it
+     dangerous in the general case.
+
+     This is a given: we have many global `--nofilesystem=` overrides that do
+     exactly this.
+
+   - The app actually needs access to locations within the subset that we block,
+     for example `~/.local/share`, but does not explicitly require that
+     fine-grained access (it doesn't need to: it's asking for a superset
+     anyway).
+
+     Our testing shows this is quite rare, but it does occur.
+
+  We have put in place a number of safeguards to lower the risk of introducing
+  such breakage in the future: `git grep flatpak-6994`.
+
 # Repositories
 
 We enable [Flathub](https://flathub.org/) at build time by default, install the
