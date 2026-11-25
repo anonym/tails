@@ -172,17 +172,15 @@ overrideGlobal() {
     flatpak --user override --nofilesystem=xdg-config
     # ~/.config: access to the configuration (and, sometimes, data) of many applications
     flatpak --user override --nofilesystem='~/.config'
-    # xdg-data: similar to xdg-config
-    flatpak --user override --nofilesystem=xdg-data
     # xdg-data/applications: this leads to code execution escape; it's used by some apps which want to
     # edit application menus
     flatpak --user override --nofilesystem=xdg-data/applications
     # xdg-data/autostart: this leads to code execution escape
     flatpak --user override --nofilesystem=xdg-data/autostart
-    # ~/.local/share: access to data of many applications, including Flatpak overrides themselves;
-    # write access to this directory means the application can change every other permission,
-    # which leads to a full sandbox escape
-    flatpak --user override --nofilesystem='~/.local/share'
+    # xdg-data (and ~/.local/share, which is the same in practice): access to data of many applications,
+    # including Flatpak overrides themselves; write access to this directory means the application can change
+    # every other permission, which leads to a full sandbox escape
+    flatpak --user override --nofilesystem=xdg-data
     # xdg-cache: similar to xdg-config, and even less consequential
     flatpak --user override --nofilesystem=xdg-cache
     flatpak --user override --nofilesystem='~/.cache'
@@ -343,7 +341,8 @@ overrideOtherApps() {
     # org.freedesktop.Flatpak.HostCommand()
     flatpak --user override --talk-name=org.freedesktop.FileManager1 org.cryptomator.Cryptomator
 
-    # talk-name=org.gnome.keyring: XXX why are we allowing it, exactly?
+    # talk-name=org.gnome.keyring and org.freedesktop.secrets: without this, entering the password doesn't
+    # work
     flatpak --user override --talk-name=org.gnome.keyring org.cryptomator.Cryptomator
     flatpak --user override --talk-name=org.freedesktop.secrets org.cryptomator.Cryptomator
 
