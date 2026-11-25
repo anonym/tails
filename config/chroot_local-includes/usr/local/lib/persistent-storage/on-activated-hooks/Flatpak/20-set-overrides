@@ -181,6 +181,7 @@ overrideGlobal() {
     # including Flatpak overrides themselves; write access to this directory means the application can change
     # every other permission, which leads to a full sandbox escape
     flatpak --user override --nofilesystem=xdg-data
+    flatpak --user override --nofilesystem='~/.local/share'
     # xdg-cache: similar to xdg-config, and even less consequential
     flatpak --user override --nofilesystem=xdg-cache
     flatpak --user override --nofilesystem='~/.cache'
