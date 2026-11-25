@@ -124,9 +124,7 @@ def install_additional_packages(upgrade_mode=False):
     installing_notification_id: int | None = None
     if not upgrade_mode:
         installing_notification_id = notify(
-            _(
-                "Installing your Debian packages from the Persistent Storage..."
-            ),
+            _("Installing your Debian packages from the Persistent Storage..."),
             _("This can take several minutes."),
             return_id=True,
         )
