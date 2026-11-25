@@ -52,7 +52,7 @@ def handle_installed_packages(packages: set[str]):
     Ask the user if packages should be added to additional Debian packages, and
     actually add them if requested.
     """
-    logging.info("New packages manually installed: %s" % packages)
+    logging.info("New packages manually installed: %s", packages)
     if has_unlocked_persistence():
         # Translators: Don't translate {packages}, it's a placeholder and will
         # be replaced.
@@ -186,7 +186,7 @@ def handle_removed_packages(packages: set[str]):
     Ask the user if packages should be removed from additional Debian packages, and
     actually remove them if requested.
     """
-    logging.info("Additional Debian packages removed: %s" % packages)
+    logging.info("Additional Debian packages removed: %s", packages)
     # Translators: Don't translate {packages}, it's a placeholder and will be
     # replaced.
     if notify(

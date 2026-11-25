@@ -111,7 +111,7 @@ def install_additional_packages(upgrade_mode=False):
         except Exception as e:
             logging.warning(
                 "Restoring old APT lists failed with %r, "
-                "deleting them and proceeding anyway." % e
+                "deleting them and proceeding anyway.", e
             )
         # In all cases, delete the old APT lists: if they could be
         # restored we don't need them anymore (and we don't want to
@@ -132,7 +132,7 @@ def install_additional_packages(upgrade_mode=False):
             _("This can take several minutes."),
             return_id=True,
         )
-    logging.info("Will install the following packages: %s" % " ".join(packages))
+    logging.info("Will install the following packages: %s", " ".join(packages))
     apt_get_returncode = _launch_apt_get(
         [
             "--no-remove",
@@ -143,7 +143,7 @@ def install_additional_packages(upgrade_mode=False):
         ]
     )
     if apt_get_returncode:
-        logging.warning("Warning: installation of %s failed" % " ".join(packages))
+        logging.warning("Warning: installation of %s failed", " ".join(packages))
         if not upgrade_mode:
             if installing_notification_id is not None:
                 _close_notification(installing_notification_id)
@@ -195,7 +195,7 @@ def _launch_apt_get(specific_args: list[str]):
             logging.info(line.rstrip())
     apt_get.wait()
     if apt_get.returncode:
-        logging.warning("apt-get exited with returncode %i" % apt_get.returncode)
+        logging.warning("apt-get exited with returncode %i", apt_get.returncode)
     return apt_get.returncode
 
 
