@@ -185,7 +185,7 @@ end
 # https://github.com/flatpak/flatpak/issues/6994
 def test_app_permissions_vs_global_overrides(app_name, installation: nil, &edit_results)
   # The edit_results block is meant to be used by the caller to make it possible
-  # to ignore some parameters which we now are ok
+  # to ignore some parameters which we know are ok
 
   # The output by flatpak-info is not stable: fields are not sorted relatively to
   # each other; fields which are semicolon-delimited lists are not sorted
