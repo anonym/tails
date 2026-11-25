@@ -153,10 +153,13 @@ Given /^GNOME Software thinks it is after 06:00 but before 23:00$/ do
   $vm.execute_successfully('systemctl --user daemon-reload', user: LIVE_USER)
 end
 
-Then(/^no pseudo-flatpak is impacted by global overrides$/) do
+def pseudo_flatpaks
   cmd = 'find /var/lib/flatpak-tails/app/ -mindepth 1 -maxdepth 1 ' \
     '-type d -printf "%f\n"'
-  pseudo_flatpaks = $vm.execute_successfully(cmd).stdout.split
+  $vm.execute_successfully(cmd).stdout.split
+end
+
+Then(/^no pseudo-flatpak is impacted by global overrides$/) do
   pseudo_flatpaks.each do |app|
     test_app_permissions_vs_global_overrides(app, installation: 'tails')
   end
