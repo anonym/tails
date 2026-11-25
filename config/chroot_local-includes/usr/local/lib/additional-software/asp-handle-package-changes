@@ -71,12 +71,12 @@ def handle_installed_packages(packages: set[str]):
             try:
                 setup_additional_packages()
                 add_additional_packages(packages)
-            except Exception as e:
+            except Exception:
                 logging.exception("failed to add additional Debian packages")
                 notify_failure(
                     _("The configuration of your additional Debian packages failed.")
                 )
-                raise e
+                raise
     elif has_persistence():
         # When a package is installed with a persistent storage locked, don't
         # show any notification.
@@ -109,13 +109,13 @@ def handle_installed_packages(packages: set[str]):
         ):
             try:
                 create_persistence_and_setup_additional_packages(packages)
-            except Exception as e:
+            except Exception:
                 logging.exception("failed to create Persistent Storage")
                 notify_failure(
                     _("The configuration of your additional Debian packages failed."),
                     _("Creating your Persistent Storage failed."),
                 )
-                raise e
+                raise
     else:  # It's impossible to have a persistent storage
         logging.warning("Cannot create Persistent Storage on this media.")
         if not os.path.isfile(ASP_STATE_INSTALLER_ASKED):
@@ -204,12 +204,12 @@ def handle_removed_packages(packages: set[str]):
     ):
         try:
             remove_additional_packages(packages)
-        except Exception as e:
+        except Exception:
             logging.exception("failed to remove additional Debian packages")
             notify_failure(
                 _("The configuration of your additional Debian packages failed.")
             )
-            raise e
+            raise
 
 
 def _format_iterable(iterable):
