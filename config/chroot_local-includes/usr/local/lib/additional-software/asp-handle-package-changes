@@ -244,19 +244,22 @@ def main():
     # concurrently, which would lead to race conditions (see #16034) and
     # incorrect behavior (asking the user twice about the same package).
     logging.info("Acquiring lock")
-    lock_file = open(LOCK_FILE, "w")
-    fcntl.flock(lock_file, fcntl.LOCK_EX)
+    with open(LOCK_FILE, "w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        handle_package_changes(Path(args.installed), Path(args.removed))
 
+    logging.info("Exiting")
+
+
+def handle_package_changes(installed_packages_file: Path, removed_packages_file: Path):
     logging.info("Examining package changes")
 
     installed_packages = []
-    installed_packages_file = Path(args.installed)
     if installed_packages_file.exists():
         installed_packages = installed_packages_file.read_text().splitlines()
         installed_packages_file.unlink()
 
     removed_packages = []
-    removed_packages_file = Path(args.removed)
     if removed_packages_file.exists():
         removed_packages = removed_packages_file.read_text().splitlines()
         removed_packages_file.unlink()
@@ -291,8 +294,6 @@ def main():
     )
     if additional_packages_removed:
         handle_removed_packages(additional_packages_removed)
-
-    logging.info("Exiting")
 
 
 if __name__ == "__main__":
