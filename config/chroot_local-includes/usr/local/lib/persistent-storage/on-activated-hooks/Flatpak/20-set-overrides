@@ -368,16 +368,16 @@ overrideOtherApps() {
 # test suite step).
 ensurePseudoFlatpakWorks() {
     app="$1"
-    global_override="${overrideDir}/${app}"
-    echo -n >"${global_override}"
+    app_override="${overrideDir}/${app}"
+    echo -n >"${app_override}"
 
     # The --installation=tails flag does *not* mean that $HOME/.local/share/flatpak/overrides/global is
     # ignored
-    /usr/local/lib/desktop-file-change --file "${global_override}" \
+    /usr/local/lib/desktop-file-change --file "${app_override}" \
         import-section \
         Context \
         <(flatpak --installation=tails info --show-permissions "${app}")
-    /usr/local/lib/desktop-file-change --file "${global_override}" \
+    /usr/local/lib/desktop-file-change --file "${app_override}" \
         import-section \
         'Session Bus Policy' \
         <(flatpak --installation=tails info --show-permissions "${app}")
