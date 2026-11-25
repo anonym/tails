@@ -139,6 +139,8 @@ overrideGlobal() {
     flatpak --user override --nodevice=input
     flatpak --user override --nodevice=usb
 
+    ### Broad filesystem permissions
+
     # host: Don't allow applications to request access to the entire /home directory and contents of removable devices.
     #   In most cases, applications will do just fine using desktop portals.
     flatpak --user override --nofilesystem=host
@@ -151,6 +153,13 @@ overrideGlobal() {
     flatpak --user override --nofilesystem=home
     # /home: same as home
     flatpak --user override --nofilesystem=/home
+
+    ### Narrower filesystem permissions
+
+    # Note that overlapping --filesystem= and --nofilesystem= overrides can combine in surprising ways!
+    # When adding new --nofilesystem= overrides, read
+    # https://tails.net/contribute/design/flatpak/#flatpak-6994.
+
     # xdg-run/gvfs: similarly to host, this would otherwise give access to every possible file
     flatpak --user override --nofilesystem=xdg-run/gvfs
     # xdg-run/gvfsd: similarly to host, this would otherwise give access to every possible file
@@ -321,11 +330,8 @@ overrideOtherApps() {
     # happens in a Flatpak.HostCommand() (see below), which will run in the "normal" mount namespace, so the
     # rest of the app wants it, too.
     flatpak --user override --filesystem=home org.cryptomator.Cryptomator
-    # This is needed for Cryptomator to be able to actually mount the directory.
-    # The way it works is very surprising, so read this carefully: yes, Cryptomator is never asking for this
-    # permission, so the fact that we need to give it this permission looks strange. The thing is, that even
-    # though we're allowing filesystem=home for Cryptomator, this doesn't make the global
-    # --nofilesystem=xdg-data disappear.
+    # This is needed for Cryptomator to be able to actually mount the directory:
+    # --filesystem=home is not enough due to https://tails.net/contribute/design/flatpak/#flatpak-6994
     flatpak --user override --filesystem=xdg-data org.cryptomator.Cryptomator
     flatpak --user override --filesystem='~/.local/share' org.cryptomator.Cryptomator
 

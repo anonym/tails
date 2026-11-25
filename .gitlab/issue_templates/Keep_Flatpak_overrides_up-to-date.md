@@ -8,6 +8,10 @@
 
 In `config/chroot_local-includes/usr/local/lib/persistent-storage/on-activated-hooks/Flatpak/20-set-overrides` we're setting Flatpak permissions based on what was actually needed by common applications. This is a moving landscape, so we need to keep it up-to-date.
 
+- [ ] To make sure you remember how overlapping `--filesystem=` and
+      `--nofilesystem=` overrides work, read
+      https://tails.net/contribute/design/flatpak/#flatpak-6994
+
 - [ ] Check that all benchmarked apps still belong in our benchmark
 
   - Are they still available on Flathub?

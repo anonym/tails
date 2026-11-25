@@ -178,11 +178,7 @@ end
 # all of the permissions that it is requesting.
 # Its effectiveness is however limited by how filesystem permissions are actually
 # handled: there are cases in which this function might pass, but where the app
-# might now work well. as far as we know, this happens when we're granting access
-# to a parent directory, but denying access to a child which is actually relevant
-# for the app. see
-# https://gitlab.tails.net/tails/tails/-/merge_requests/3170#note_296280 and
-# https://github.com/flatpak/flatpak/issues/6994
+# might lacks access it needs: https://tails.net/contribute/design/flatpak/#flatpak-6994
 def test_app_permissions_vs_global_overrides(app_name, installation: nil, &edit_results)
   # The edit_results block is meant to be used by the caller to make it possible
   # to ignore some parameters which we know are ok
