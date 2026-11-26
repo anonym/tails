@@ -632,6 +632,35 @@ Its content is available until you shut down Tails.
                               <relation type="labelled-by" target="applications_label"/>
                             </accessibility>
                             <child>
+                              <object class="HdyActionRow" id="flatpak_row">
+                                <property name="can-focus">False</property>
+                                <property name="icon-name">flatpak</property>
+                                <property name="title" translatable="yes">Flatpak</property>
+                                <property name="visible">True</property>
+                                <child>
+                                  <object class="GtkBox" id="flatpak_box">
+                                    <property name="margin-start">6</property>
+                                    <property name="spacing">6</property>
+                                    <property name="valign">center</property>
+                                    <property name="visible">True</property>
+                                    <child>
+                                      <object class="GtkSwitch" id="flatpak_switch">
+                                        <property name="can-focus">True</property>
+                                        <property name="halign">end</property>
+                                        <property name="valign">center</property>
+                                        <property name="visible">True</property>
+                                        <child internal-child="accessible">
+                                          <object class="AtkObject">
+                                            <property name="accessible-name" translatable="yes">Activate Flatpak</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
                               <object class="HdyActionRow" id="additional_software_row">
                                 <property name="can-focus">False</property>
                                 <property name="title" translatable="yes">Debian Packages</property>
@@ -675,35 +704,6 @@ Its content is available until you shut down Tails.
                                         <child internal-child="accessible">
                                           <object class="AtkObject" id="additional_software_switch-atkobject">
                                             <property name="AtkObject::accessible-name" translatable="yes">Activate Debian Packages</property>
-                                          </object>
-                                        </child>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="HdyActionRow" id="flatpak_row">
-                                <property name="can-focus">False</property>
-                                <property name="icon-name">flatpak</property>
-                                <property name="title" translatable="yes">Flatpak</property>
-                                <property name="visible">True</property>
-                                <child>
-                                  <object class="GtkBox" id="flatpak_box">
-                                    <property name="margin-start">6</property>
-                                    <property name="spacing">6</property>
-                                    <property name="valign">center</property>
-                                    <property name="visible">True</property>
-                                    <child>
-                                      <object class="GtkSwitch" id="flatpak_switch">
-                                        <property name="can-focus">True</property>
-                                        <property name="halign">end</property>
-                                        <property name="valign">center</property>
-                                        <property name="visible">True</property>
-                                        <child internal-child="accessible">
-                                          <object class="AtkObject">
-                                            <property name="accessible-name" translatable="yes">Activate Flatpak</property>
                                           </object>
                                         </child>
                                       </object>
