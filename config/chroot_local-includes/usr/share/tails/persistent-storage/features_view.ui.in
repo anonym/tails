@@ -645,6 +645,23 @@ Its content is available until you shut down Tails.
                                     <property name="valign">center</property>
                                     <property name="visible">True</property>
                                     <child>
+                                      <object class="GtkLinkButton">
+                                        <property name="can-focus">False</property>
+                                        <property name="receives-default">True</property>
+                                        <property name="relief">none</property>
+                                        <property name="uri">https://tails.net/doc/persistent_storage/configure#Flatpak</property>
+                                        <property name="visible">True</property>
+                                        <signal name="activate-link" handler="on_activate_link_button"/>
+                                        <child>
+                                          <object class="GtkImage">
+                                            <property name="can-focus">False</property>
+                                            <property name="icon-name">tails-help</property>
+                                            <property name="visible">True</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
                                       <object class="GtkSwitch" id="flatpak_switch">
                                         <property name="can-focus">True</property>
                                         <property name="halign">end</property>
