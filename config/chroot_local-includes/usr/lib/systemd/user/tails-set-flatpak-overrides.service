@@ -1,0 +1,21 @@
+[Unit]
+Description=Set flatpak overrides
+ConditionKernelCommandLine=flatpak
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+
+# In theory, there's no strong reason to set those overrides before the user has created their Persistent
+# Storage: they won't be able to use Flatpak anyway.
+# But we run other apps (Tor Browser and Celluloid) as pseudo-flatpak, too. And even if we run pseudo-flatpak
+# on their own installation, they are still affected by flatpak user-level overrides.
+# So if we were to set flatpak overrides only for users having enabled the Flatpak feature of their Persistent
+# Storage, we would have a very different flatpak configuration for those sets of users.
+# By setting overrides at boot time, for every user, we make sure that the configuration is always similar.
+# This makes testing easier and could solve some potential, future headache.
+
+ExecStart=/usr/local/lib/persistent-storage/on-activated-hooks/Flatpak/20-set-overrides
+
+[Install]
+WantedBy=desktop.target

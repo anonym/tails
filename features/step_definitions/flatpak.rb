@@ -34,9 +34,28 @@ When /^I install (.*) using GNOME Software$/ do |term|
   try_for(10) { @gnome_software.focused_child.roleName == 'entry' }
   @gnome_software.focused_child.text = term
   @gnome_software.child(term, roleName: 'label').click
-  install_button = @gnome_software.button('Install')
-  try_for(10) { install_button.sensitive? }
-  install_button.click
+
+  # The "Install" button comes and go: it's shown at first, then it disappears,
+  # then it's shown again. This means it's easy to try to click it too early.
+  # This try_for block will attempt to find the right time to do it.
+  try_for(20) do
+    install_button = @gnome_software.button('Install')
+    # Let's wait for the Install button to be ready, and for the Cancel button to
+    # disappear
+    if install_button.sensitive? &&
+       !@gnome_software.child?('Cancel', retry: false, roleName: 'button')
+      # You might think that calling .click can be put outside of this loop,
+      # but because of the "volatile" status of the Install button, this would
+      # mean that we're calling it too early.
+      install_button.click
+
+      # After clicking, we want to verify that the "Install" button has been converted
+      # into a Cancel button, and there is a "Preparing…" label below it. If this
+      # doesn't happen, then this means that the previous click has been lost, and the
+      # try_for should do another round.
+      @gnome_software.child('Preparing…')
+    end
+  end
 end
 
 When /^I uninstall (.*) using GNOME Software$/ do |app_name|
@@ -143,4 +162,111 @@ Given /^GNOME Software thinks it is after 06:00 but before 23:00$/ do
     '/lib/systemd/user/gnome-software.service'
   )
   $vm.execute_successfully('systemctl --user daemon-reload', user: LIVE_USER)
+end
+
+def pseudo_flatpaks
+  cmd = 'find /var/lib/flatpak-tails/app/ -mindepth 1 -maxdepth 1 ' \
+    '-type d -printf "%f\n"'
+  $vm.execute_successfully(cmd).stdout.split
+end
+
+Then(/^no pseudo-flatpak has access to broad filesystem permissions$/) do
+  broad_permissions = ['host', 'home', '/home']
+  pseudo_flatpaks.each do |app|
+    fs_access = flatpak_app_access(app, :has, 'filesystem')
+    broad_permissions.each do |p|
+      assert_not_include(fs_access, p)
+    end
+  end
+end
+
+Then(/^no pseudo-flatpak is impacted by global overrides$/) do
+  pseudo_flatpaks.each do |app|
+    test_app_permissions_vs_global_overrides(app, installation: 'tails')
+  end
+end
+
+Then(/^(.+) is not impacted by global overrides(?: except (.+))$/) do |app_name, settings_list|
+  settings = settings_list.split(';').map { |s| s.split('=') }
+  test_app_permissions_vs_global_overrides(app_name) do |with, without|
+    settings.each do |key, value|
+      with['Context'][key] ||= []
+      with['Context'][key].push(value) unless with['Context'][key].include?(value)
+      with['Context'][key].sort!
+    end
+    [with, without]
+  end
+end
+
+# test_app_permissions_vs_global_overrides will check whether an application has
+# all of the permissions that it is requesting.
+# Its effectiveness is however limited by how filesystem permissions are actually
+# handled: there are cases in which this function might pass, but where the app
+# might lacks access it needs: https://tails.net/contribute/design/flatpak/#flatpak-6994
+def test_app_permissions_vs_global_overrides(app_name, installation: nil, &edit_results)
+  # The edit_results block is meant to be used by the caller to make it possible
+  # to ignore some parameters which we know are ok
+
+  # The output by flatpak-info is not stable: fields are not sorted relatively to
+  # each other; fields which are semicolon-delimited lists are not sorted
+  # internally; trailing semicolon seems to be undefined.
+  # That's why we use desktop-file-change to_json: we don't really care about it
+  # being JSON, but it has the valuable side effect of normalizing the output.
+
+  installation_opt = installation.nil? ? '' : "--installation=#{installation}"
+
+  cmd = "flatpak #{installation_opt} info --show-permissions #{app_name} | " \
+    '/usr/local/lib/desktop-file-change --file - to_json'
+  with_overrides = JSON.parse($vm.execute_successfully(
+    cmd,
+    user: LIVE_USER
+  ).stdout)
+  global_overrides = '/home/amnesia/.local/share/flatpak/overrides/global'
+
+  # Get how it would be hadn't the global overrides been present
+  $vm.execute_successfully("mv #{global_overrides} /tmp/global", user: LIVE_USER)
+  without_overrides = JSON.parse($vm.execute_successfully(
+    cmd,
+    user: LIVE_USER
+  ).stdout)
+
+  unless edit_results.nil?
+    with_overrides, without_overrides = edit_results.call(with_overrides,
+                                                          without_overrides)
+  end
+
+  # Put that file back
+  $vm.execute_successfully("mv /tmp/global #{global_overrides}", user: LIVE_USER)
+
+  # Please note that in case it fails, cucumber will show a diff between
+  # Ruby representation of the overrides, based on the JSON objects we have loaded.
+  # This JSON content is not the "real" content you actually want to change.
+  assert_equal(without_overrides, with_overrides,
+               "#{app_name}'s permissions are not honored due to our global overrides")
+end
+
+def flatpak_app_access(app_name, ask_or_has, field)
+  source_flag = if ask_or_has == :has
+                  '--show-permissions'
+                else
+                  '--show-metadata'
+                end
+  cmd = "flatpak --user info #{source_flag} #{app_name} | " \
+    '/usr/local/lib/desktop-file-change --file - to_json'
+  permissions = JSON.parse($vm.execute_successfully(
+    cmd,
+    user: LIVE_USER
+  ).stdout)
+  permissions.fetch('Context', {}).fetch(field, [])
+end
+
+Then(/^([^ ]+) (doesn't |)(have|has|ask|asks) access to (.+)=(.+)$/) do |app_name, negate, info_source, field, value|
+  actual_value = flatpak_app_access(
+    app_name, info_source.start_with?('ha') ? :has : :asks, field
+  )
+  if negate.empty?
+    assert_include(actual_value, value)
+  else
+    assert_not_include(actual_value, value)
+  end
 end

@@ -1,0 +1,433 @@
+#!/bin/bash
+
+# This script sets overrides for both suggested apps (that we've originally tested) and everything else in Flathub.
+#
+# To set overrides which are meaningful, we have a benchmark of Flatpak apps that we test this against, with
+# the idea that if we can have a global override which works for those apps, it might work for most other apps
+# out there.
+# However, some applications are outliers: they ask more permissions that we are comfortable giving to every
+# application. In this case, we make ad-hoc rules for *those* apps only. We don't have a specific
+# rationale to decide when a permission should be special for a single app, or given to every app. Use your
+# judgement.
+#
+# To keep this script up-to-date, we have a process to review this periodically. The REVIEW-ME comments are
+# meant to highlight the parts that we expect to be able to change in the future.
+
+# Apps used for benchmark:
+# org.telegram.desktop
+# com.discordapp.Discord
+# org.gajim.Gajim
+# org.videolan.VLC
+# com.obsproject.Studio
+# org.pitivi.Pitivi
+# org.shotcut.Shotcut # codespell:ignore shotcut
+# com.nextcloud.desktopclient.nextcloud
+# org.cryptomator.Cryptomator
+# com.bitwarden.desktop
+# org.getmonero.Monero
+# io.trezor.suite
+# me.proton.Mail
+# info.mumble.Mumble
+# org.nickvision.tubeconverter
+# dev.geopjr.Collision
+# com.github.jeromerobert.pdfarranger
+
+set -eu -o pipefail
+
+if [ "$(id -u)" -eq 0 ]; then
+    cd /
+    exec runuser -u amnesia "$0"
+fi
+
+overrideDir="$HOME/.local/share/flatpak/overrides"
+scriptName=$0
+
+removeOverride() {
+    name="$1"
+    path="${overrideDir}/$name"
+    rm -f "$path"
+}
+
+warnOverrides() {
+    # This function is *not* idempotent. To avoid multiple headers piling up on top, you *need* to call
+    # removeOverride.
+
+    name="$1"
+    path="${overrideDir}/$name"
+    tmp=$(mktemp)
+    header=$(
+        cat <<EOF
+# This file has been created by Tails with sensible defaults.
+# Changes to this file will not persist.
+# See ${scriptName} for details
+EOF
+    )
+
+    if [ -f "$path" ]; then
+        # Prepend, so that the disclaimer is on top
+        cat - "$path" <<<"$header" >"$tmp"
+    else
+        echo "$header" >"$tmp"
+    fi
+    mv "$tmp" "$path"
+}
+
+overrideGlobal() {
+    # These settings will limit the permission that a Flatpak application can ask (unless, of course, it's given
+    # per-app override, which will have priority over this).
+    # For the threat model, please see wiki/src/contribute/design/Flatpak.mdwn
+
+    # REVIEW-ME: x11: Tails runs on Wayland, and most applications support Wayland just fine, so it's
+    # tempting to disable x11; however, some common apps (eg: VLC) require x11 to work properly.
+    # In VLC, playing videos without this doesn't render properly: frames might be missing, the window might
+    # be all black, the video might look cropped... it depends. This *might* depend on the hardware, including
+    # virtualized hardware.
+
+    # pcsc: out of scope. we don't expect Flatpak apps being used to do cryptography
+    flatpak --user override --nosocket=pcsc
+    # gpg-agent: same as pcsc
+    flatpak --user override --nosocket=gpg-agent
+    # ssh-auth: out of scope. few Flatpak apps need this.
+    flatpak --user override --nosocket=ssh-auth
+    # inherit-wayland-socket: out of scope. this is mostly useful for input methods shipped as Flatpak apps
+    flatpak --user override --nosocket=inherit-wayland-socket
+    # session-bus: unrestricted access to D-Bus. We're selecting (see "[Session Bus Policy]") which D-Bus services
+    #   flatpak apps should be able to talk to. Not blocking access to the whole session-bus would be a
+    #   contradiction.
+    flatpak --user override --nosocket=session-bus
+    # system-bus: unrestricted access to the system D-Bus.
+    flatpak --user override --nosocket=system-bus
+    # cups: hopefully, the printing portal is enough for most well-behaved apps.
+    # However, this would be ineffective for apps which have --share=network, because localhost:631 is
+    # accessible.
+    flatpak --user override --nosocket=cups
+
+    # REVIEW-ME: we'd like to block socket=pulseaudio, because it's really broad. However, it's required for
+    # every kind of audio interaction, so we can't really. It might be that a dedicated Audio portal
+    # will be available at some point, so please check if there's a chance we can block socket=pulseaudio by
+    # assuming that the specific portal is used instead by well-behaving apps
+    # https://github.com/flatpak/xdg-desktop-portal/discussions/1142
+
+    # bluetooth: that's unsupported in Tails anyway
+    flatpak --user override --disallow=bluetooth
+    # devel: this is for ptrace and perf, which isn't useful for our personas
+    flatpak --user override --disallow=devel
+    # canbus: irrelevant
+    flatpak --user override --disallow=canbus
+
+    # share=ipc is often included by apps because this will make X11 have better
+    # we don't need this because we have Wayland, which most apps will prefer. We're not sure
+    # what else is share=ipc useful to, or what it can be dangerous for, but from some testing it seems to be
+    # the case that blocking it is inconsequential for most applications.
+    flatpak --user override --unshare=ipc
+
+    # REVIEW-ME: device=all: gives access to all devices except shm (see
+    # https://docs.flatpak.org/en/latest/sandbox-permissions.html)
+    # Many applications use that to access the webcam or the CD/DVD drive.
+    # We'd like to disable it by default, but so many apps depend on it:
+    #  - Cryptomator won't even start without it
+    #  - Telegram and Discord won't have webcam support without it
+    # Also, some suggested apps depend on it:
+    #  - DeltaChat uses it for QR code scanning
+    #  - Karere and Signal use it for Webcam
+
+    # kvm: we don't care about virtualization inside Tails
+    flatpak --user override --nodevice=kvm
+    # shm: this is rarely needed, and potentially dangerous
+    flatpak --user override --nodevice=shm
+    # input: this is relevant for game controllers, which aren't relevant for our personas
+    flatpak --user override --nodevice=input
+    flatpak --user override --nodevice=usb
+
+    ### Broad filesystem permissions
+
+    # host: Don't allow applications to request access to the entire /home directory and contents of removable devices.
+    #   In most cases, applications will do just fine using desktop portals.
+    flatpak --user override --nofilesystem=host
+    # host-os: this is wider than host, because it includes the host's /usr/ and more; few applications use this
+    flatpak --user override --nofilesystem=host-os
+    # host-etc: provides access to /etc/; few applications use this
+    flatpak --user override --nofilesystem=host-etc
+    # XXX: Forky: possibly add flatpak --user override --nofilesystem=host-root
+    # home: Same as host
+    flatpak --user override --nofilesystem=home
+    # /home: same as home
+    flatpak --user override --nofilesystem=/home
+
+    ### Narrower filesystem permissions
+
+    # Note that overlapping --filesystem= and --nofilesystem= overrides can combine in surprising ways!
+    # When adding new --nofilesystem= overrides, read
+    # https://tails.net/contribute/design/flatpak/#flatpak-6994.
+
+    # xdg-run/gvfs: similarly to host, this would otherwise give access to every possible file
+    flatpak --user override --nofilesystem=xdg-run/gvfs
+    # xdg-run/gvfsd: similarly to host, this would otherwise give access to every possible file
+    flatpak --user override --nofilesystem=xdg-run/gvfsd
+    # xdg-run/systemd: access to the user's systemd bus is rarely needed and yields code execution
+    flatpak --user override --nofilesystem=xdg-run/systemd
+    # xdg-run/bus: direct access to dbus
+    flatpak --user override --nofilesystem=xdg-run/bus
+    # /run/user/1000: includes the aforementioned, and is rarely used
+    flatpak --user override --nofilesystem=/run/user/1000
+    # /run/user: includes what's written above, and is rarely used
+    flatpak --user override --nofilesystem=/run/user
+
+    # xdg-config: used by few applications, would give access to the configuration of *every* application
+    # Please note that this rule will not prevent an app's manifest from asking access to xdg-config/YourApp;
+    # and no enforcement is made that an application only accesses its own configuration. That is, any app
+    # can, in its manifest, ask for access to xdg-config/AnyOtherApp.
+    # Here, let's remember that our threat model ignores malicious apps.
+    flatpak --user override --nofilesystem=xdg-config
+    # ~/.config: access to the configuration (and, sometimes, data) of many applications
+    flatpak --user override --nofilesystem='~/.config'
+    # xdg-data/applications: this leads to code execution escape; it's used by some apps which want to
+    # edit application menus
+    flatpak --user override --nofilesystem=xdg-data/applications
+    # xdg-data/autostart: this leads to code execution escape
+    flatpak --user override --nofilesystem=xdg-data/autostart
+    # xdg-data (and ~/.local/share, which is the same in practice): access to data of many applications,
+    # including Flatpak overrides themselves; write access to this directory means the application can change
+    # every other permission, which leads to a full sandbox escape
+    flatpak --user override --nofilesystem=xdg-data
+    flatpak --user override --nofilesystem='~/.local/share'
+    # xdg-cache: similar to xdg-config, and even less consequential
+    flatpak --user override --nofilesystem=xdg-cache
+    flatpak --user override --nofilesystem='~/.cache'
+
+    # Some filesystem paths are also listed, based on a survey of commonly listed filesystem permissions; this
+    # list cannot be exhaustive of course, see the threat model above
+    # ~/.gnupg: access to GnuPG keys
+    flatpak --user override --nofilesystem='~/.gnupg'
+    # xdg-run/gnupg: access to GnuPG sockets; some applications asks for it (even Gajim, which is part of our
+    # benchmark) but we assume that encrypting IM messages with OpenPGP is a rarely used feature.
+    flatpak --user override --nofilesystem='xdg-run/gnupg'
+    # ~/.config/dconf: equivalent to code execution outside of the sandbox
+    flatpak --user override --nofilesystem='~/.config/dconf'
+    # ~/.var/app: flatpak data of other applications
+    flatpak --user override --nofilesystem='~/.var/app'
+
+    # Only flatseal will need access to these paths, so we'll do that there
+    flatpak --user override --nofilesystem='~/.local/share/flatpak/overrides'
+    flatpak --user override --nofilesystem=xdg-data/flatpak/overrides
+
+    # Writing to dconf is not needed in most cases (see
+    # https://docs.flatpak.org/en/latest/sandbox-permissions.html#dconf-access)
+    # and can lead to code execution outside of the sandbox
+    flatpak --user override --no-talk-name=ca.desrt.dconf
+
+    # This is necessary to talk to gvfs daemons, which could lead to the application being able to read/write
+    # files outside of the sandbox.
+    flatpak --user override --no-talk-name='org.gtk.vfs.*'
+    # Let's also expand the glob (which is used by most apps) to the possible bus names this implies, in case
+    # some application directly asks access for that
+    # REVIEW-ME: please expand org.gtk.vfs.* again by looking at busctl --user list | grep org.gtk.vfs from a
+    # running Tails
+    flatpak --user override --no-talk-name=org.gtk.vfs.AfcVolumeMonitor
+    flatpak --user override --no-talk-name=org.gtk.vfs.Daemon
+    flatpak --user override --no-talk-name=org.gtk.vfs.GPhoto2VolumeMonitor
+    flatpak --user override --no-talk-name=org.gtk.vfs.GoaVolumeMonitor
+    flatpak --user override --no-talk-name=org.gtk.vfs.MTPVolumeMonitor
+    flatpak --user override --no-talk-name=org.gtk.vfs.Metadata
+    flatpak --user override --no-talk-name=org.gtk.vfs.UDisks2VolumeMonitor
+
+    # talk-name=org.freedesktop.secrets will let the application read/write secrets... including those of
+    # other apps. Therefore, we block it. It's sad that some applications (including Gajim) won't save
+    # passwords without it, but unblocking it wouldn't make things much better, because this service is not
+    # saving secrets in the Persistent storage, which means that saving is limited to the current session.
+    # So the benefit isn't worth the security cost.
+    # Also, by explicitly denying access to org.freedesktop.secrets, apps have a chance to adjust the UI, or
+    # even fallback to saving data in their own directory, which would persist instead.
+    # That's at least not the case of Gajim, however.
+    flatpak --user override --no-talk-name=org.freedesktop.secrets
+    # talk-name=org.gnome.keyring: just like org.freedesktop.secrets
+    flatpak --user override --no-talk-name=org.gnome.keyring
+
+    # .HostCommand() method, which is a sandbox escape
+    flatpak --user override --no-talk-name=org.freedesktop.Flatpak
+
+    # This is not commonly needed, and could be used for deanonymization
+    flatpak --user override --system-no-talk-name=org.freedesktop.NetworkManager
+
+    # This would be equivalent to having access to the whole DBus: very few apps ask for that.
+    # We believe it won't do anything special for the apps that don't ask for that.
+    flatpak --user override --no-talk-name=org.freedesktop.DBus
+    flatpak --user override --system-no-talk-name=org.freedesktop.DBus
+
+    # org.freedesktop.systemd1.Manager.StartTransientUnit() can be used for sandbox escape
+    flatpak --user override --no-talk-name=org.freedesktop.systemd1
+    flatpak --user override --system-no-talk-name=org.freedesktop.systemd1
+
+    # We don't support Bluetooth anyway, so let's not even think about whether this has security implications,
+    # and just block straight away
+    flatpak --user override --system-no-talk-name=org.bluez
+    flatpak --user override --no-talk-name=org.bluez.obex
+
+    # Avahi is mostly about accessing services on LAN, which can pose a security risk
+    flatpak --user override --system-no-talk-name=org.freedesktop.Avahi
+
+    # org.freedesktop.FileManager1 exposes methods (especially in org.gnome.Nautilus.FileOperations) which can
+    # be used for sandbox escape.
+    flatpak --user override --no-talk-name=org.freedesktop.FileManager1
+    # org.gnome.Nautilus: just like org.freedesktop.FileManager1 (they share the same UniqueName)
+    flatpak --user override --no-talk-name=org.gnome.Nautilus
+
+    # org.freedesktop.UDisks2 can write data to disks. This would violate the "leave no traces" promise we
+    # make to our users. polkit mediation is involved here, so it might be that there is actually no problem,
+    # but this would require a better understanding/testing. Conversely, no app in our benchmark requires
+    # access to org.freedesktop.UDisks2; and from a quick look at all the apps in flathub which do, none of
+    # them seem particularly compelling to Tails' users.
+    flatpak --user override --system-no-talk-name=org.freedesktop.UDisks2
+
+}
+
+# atomicOverride is a wrapper for other functions which mostly call flatpak override.
+# With this wrapper, the changes are (at file-level) atomic.
+# Given this explanation, it's easy to think that this is very magic and will work wonderfully in so many
+# cases, but it actually has an important limitation: if you start from a non-empty override, this wrapper
+# will discard any content in that file.
+# So if you want to use it for anything else than overrideGlobal, please make sure this will do what you want
+# it to do.
+# So why keep it as a function if that's not generic at all? Well, it makes the atomicity-logic more compact
+# and easier to understand and arguably easier to reason about.
+atomicOverride() {
+    overrideTmpDir=$(mktemp -d)
+    export XDG_DATA_HOME="${overrideTmpDir}"
+
+    "$@"
+
+    overrides=$(find "${overrideTmpDir}/flatpak/overrides/" -type f -printf '%p ')
+    if [ -z "$overrides" ]; then
+        echo "Warning: no overrides have been found after running $*" >&2
+    fi
+    # Second part of our atomic
+    find "${overrideTmpDir}/flatpak/overrides/" -type f -exec mv {} "$overrideDir" \;
+    rm -rf "${overrideTmpDir}"
+    unset XDG_DATA_HOME
+}
+
+overrideFlatseal() {
+    # Flatseal legitimately asks for this permission: after all, it's the only reason why the user installed
+    # it.
+    flatpak --user override --filesystem=xdg-data/flatpak/overrides com.github.tchx84.Flatseal
+}
+
+overrideSignal() {
+    # Hide the plaintext password store warning on Signal start-up
+    # (tails#21892): it's irrelevant in Tails, since this data lives
+    # on the encrypted Persistent Storage anyway.
+    flatpak --user override --env=SIGNAL_DISABLE_ENCRYPTION_WARNING=1 org.signal.Signal
+}
+
+overrideOtherApps() {
+    # Needed for all access to both project files and media
+    flatpak --user override --filesystem=host org.pitivi.Pitivi
+
+    # Needed to save project files
+    flatpak --user override --filesystem=host org.shotcut.Shotcut # codespell:ignore shotcut
+
+    # Without "home", Cryptomator wouldn't mount; presumably, it's because the mount
+    # happens in a Flatpak.HostCommand() (see below), which will run in the "normal" mount namespace, so the
+    # rest of the app wants it, too.
+    flatpak --user override --filesystem=home org.cryptomator.Cryptomator
+    # This is needed for Cryptomator to be able to actually mount the directory:
+    # --filesystem=home is not enough due to https://tails.net/contribute/design/flatpak/#flatpak-6994
+    flatpak --user override --filesystem=xdg-data org.cryptomator.Cryptomator
+    flatpak --user override --filesystem='~/.local/share' org.cryptomator.Cryptomator
+
+    # Cryptomator needs access to host-etc to "read system certificates".
+    # We haven't determined what this means exactly, and whether this is actually needed.
+    flatpak --user override --filesystem=host-etc:ro org.cryptomator.Cryptomator
+
+    # Cryptomator uses .HostCommand() as a sandbox escape
+    flatpak --user override --talk-name=org.freedesktop.Flatpak org.cryptomator.Cryptomator
+
+    # Cryptomator uses it to open the folder with the encrypted files.
+    # org.freedesktop.FileManager1 is pretty dangerous, which is why we globally block it; but for Cryptomator
+    # it wouldn't make the security any better, since it already has a sandbox escape via
+    # org.freedesktop.Flatpak.HostCommand()
+    flatpak --user override --talk-name=org.freedesktop.FileManager1 org.cryptomator.Cryptomator
+
+    # talk-name=org.gnome.keyring and org.freedesktop.secrets: without this, entering the password doesn't
+    # work
+    flatpak --user override --talk-name=org.gnome.keyring org.cryptomator.Cryptomator
+    flatpak --user override --talk-name=org.freedesktop.secrets org.cryptomator.Cryptomator
+
+    # VLC would still play video without share=ipc, but the user-experience would be better: as an example,
+    # resizing the window will make some part of the window black. That's related to the fact that VLC is
+    # using x11.
+    # REVIEW-ME: check if VLC is not asking for x11 anymore; if that's the case, consider removing ipc, too.
+    flatpak --user override --share=ipc org.videolan.VLC
+}
+
+# ensurePseudoFlatpakWorks will make sure that the metadata which are present in the pseudo-flatpak's manifest
+# are also explicitly set in our own override file.
+# The goal is that ~/.local/share/flatpak/overrides/global can't remove permissions that our pseudo-Flatpak apps need,
+# (except via https://tails.net/contribute/design/flatpak/#flatpak-6994
+# which we check for in the "no pseudo-flatpak has access to broad filesystem permissions"
+# test suite step).
+ensurePseudoFlatpakWorks() {
+    app="$1"
+    app_override="${overrideDir}/${app}"
+    echo -n >"${app_override}"
+
+    # The --installation=tails flag does *not* mean that $HOME/.local/share/flatpak/overrides/global is
+    # ignored
+    /usr/local/lib/desktop-file-change --file "${app_override}" \
+        import-section \
+        Context \
+        <(flatpak --installation=tails info --show-permissions "${app}")
+    /usr/local/lib/desktop-file-change --file "${app_override}" \
+        import-section \
+        'Session Bus Policy' \
+        <(flatpak --installation=tails info --show-permissions "${app}")
+    # We're not importing 'System Bus Policy' right now, even though we could.
+}
+
+getPseudoFlatpaks() {
+    find /var/lib/flatpak-tails/app/ -mindepth 1 -maxdepth 1 -type d -printf '%f\n'
+}
+
+mkdir -p "$overrideDir"
+
+# Let's remove overrides:
+#  - first of all, we don't want them to be persisted by the user. removing that at every boot is a good way
+#  to prevent this
+#  - also, ensurePseudoFlatpakWorks relies on this
+removeOverride global
+
+# What we will do has *global* effect, which means that our installation=tails is not immune to that.
+# For this reason, we enforce rules for our own pseudo-flatpaks.
+# But for this to work, we need to do this *before* overrideGlobal is applied, because the way
+# ensurePseudoFlatpakWorks would be influenced by that.
+while read -r appName; do
+    ensurePseudoFlatpakWorks "${appName}"
+done < <(getPseudoFlatpaks)
+
+# Global overrides apply to every app
+atomicOverride overrideGlobal
+warnOverrides global
+
+# For suggested apps, we don't (easily) allow the user to persist their configuration.
+# In fact, while right now they don't need any override from our global profile, we might need this in the
+# future, and we want to set the right expectations.
+removeOverride chat.delta.desktop
+removeOverride io.github.tobagin.karere
+removeOverride org.signal.Signal
+# Flatseal is not a suggested app, but we treat is as such
+removeOverride com.github.tchx84.Flatseal
+
+overrideFlatseal
+
+warnOverrides chat.delta.desktop
+warnOverrides io.github.tobagin.karere
+warnOverrides org.signal.Signal
+warnOverrides com.github.tchx84.Flatseal
+
+overrideSignal
+
+# Some other important apps require permissions that we don't want to grant to *every* app.
+# When we learn about it, if we deem it safe enough, we make exceptions and
+# grant them the needed permission, on a case-by-case basis.
+# However, we don't remove any change that the user has made here.
+overrideOtherApps
