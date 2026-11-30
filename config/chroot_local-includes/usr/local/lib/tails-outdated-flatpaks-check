@@ -1,0 +1,114 @@
+#!/usr/bin/python3 -I
+
+import gettext
+import re
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import gi
+from gi.repository import GLib
+
+gi.require_version("Notify", "0.7")
+from gi.repository import Notify  # NOQA: E402
+
+gettext.textdomain("tails")
+_ = gettext.gettext
+
+
+class Notification:
+    def __init__(self, body, doc_section="update-problems"):
+        self.title = _("Flatpak updates are out of date")
+        self.body = body
+        self.doc_section = doc_section
+
+        Notify.init("net.tails.outdated-flatpaks-check")
+        # We need to hold a reference to the notification until the callbacks
+        # are called. That's why we use an instance variable.
+        self.notification = Notify.Notification.new(self.title, self.body)
+        self.notification.set_hint("transient", GLib.Variant("b", True))
+        self.notification.set_timeout(0)
+        self.notification.add_action(
+            "update", _("Check for updates"), self.cb_notification_clicked
+        )
+        self.notification.add_action(
+            "documentation", _("Learn More"), self.cb_notification_clicked
+        )
+        self.notification.connect("closed", lambda *x: sys.exit(0))
+
+        self.notification.show()
+
+    def cb_notification_clicked(self, notification, action, user_data=None):
+        if action == "update":
+            subprocess.run(
+                [
+                    "/usr/local/lib/run-with-user-env",
+                    "/usr/bin/gnome-software",
+                    "--mode=updates",
+                ],
+                check=False,
+            )
+        elif action == "documentation":
+            subprocess.run(
+                [
+                    "/usr/local/lib/run-with-user-env",
+                    "/usr/local/bin/tails-documentation",
+                    "doc/flatpak",
+                    self.doc_section,
+                ],
+                check=False,
+            )
+        sys.exit(0)
+
+
+def last_flatpak_ostree_appstream_commit_date():
+    flatpak_ostree_repo_path = Path.home() / ".local" / "share" / "flatpak" / "repo"
+    if not flatpak_ostree_repo_path.exists():
+        return None
+    try:
+        appstream_info = (
+            subprocess.check_output(
+                [
+                    "/usr/bin/ostree",
+                    f"--repo={flatpak_ostree_repo_path}",
+                    "show",
+                    "flathub:appstream2/x86_64",
+                ],
+                timeout=10,
+            )
+            .decode()
+            .strip()
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return None
+    m = re.search(r"^Date:\s*(.+)$", appstream_info, re.MULTILINE)
+    if m is None:
+        return None
+    try:
+        return datetime.fromisoformat(m.group(1))
+    except ValueError:
+        return None
+
+
+def flatpak_ostree_appstream_is_outdated(days=7):
+    date = last_flatpak_ostree_appstream_commit_date()
+    if date is None:
+        return False
+    return date < datetime.now(UTC) - timedelta(days)
+
+
+if __name__ == "__main__":
+    time.sleep(5 * 60)
+    mainloop = GLib.MainLoop.new(None, False)
+
+    if flatpak_ostree_appstream_is_outdated():
+        Notification(
+            _("Flatpak Appstream is outdated"),
+            doc_section="outdated-appstream",
+        )
+    else:
+        sys.exit(0)
+
+    mainloop.run()

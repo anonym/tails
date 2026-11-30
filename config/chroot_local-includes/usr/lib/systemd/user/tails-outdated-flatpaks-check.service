@@ -1,0 +1,13 @@
+[Unit]
+Description=Notify the user if there are problems with Flatpak updates
+Documentation=https://tails.net/contribute/design/Flatpak/
+After=gnome-software.service
+ConditionKernelCommandLine=flatpak
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/tails-outdated-flatpaks-check
+RemainAfterExit=yes
+
+[Install]
+WantedBy=desktop.target
