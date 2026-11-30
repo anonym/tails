@@ -1,31 +1,36 @@
 import json
 import os
-import subprocess
-import tempfile
-from pathlib import Path
-import time
 import re
 import signal
 import stat
-from typing import Optional
+import subprocess
+import tempfile
+import time
 from collections.abc import Callable
+from pathlib import Path
+from typing import Optional
 
 import psutil
-from gi.repository import GLib, UDisks, Gio
-
-from tailslib import LIVE_USER_UID, LIVE_USERNAME
 import tailslib.utils
+from gi.repository import Gio, GLib, UDisks
+from tailslib import LIVE_USER_UID, LIVE_USERNAME
+
 import tps.logging
-from tps import executil, LUKS_HEADER_BACKUP_PATH
-from tps import _, TPS_MOUNT_POINT, udisks
-from tps import InvalidBootDeviceErrorType
+from tps import (
+    LUKS_HEADER_BACKUP_PATH,
+    TPS_MOUNT_POINT,
+    InvalidBootDeviceErrorType,
+    _,
+    executil,
+    udisks,
+)
 from tps.dbus.errors import (
-    IncorrectPassphraseError,
-    TargetIsBusyError,
-    NotEnoughMemoryError,
-    FilesystemRepairFailure,
     FilesystemErrorsLeftUncorrectedError,
     FilesystemRepairAborted,
+    FilesystemRepairFailure,
+    IncorrectPassphraseError,
+    NotEnoughMemoryError,
+    TargetIsBusyError,
 )
 from tps.job import Job
 
