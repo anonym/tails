@@ -606,7 +606,7 @@ class TPSPartition:
             # Try to restore the LUKS header backup if there is one
             unlocked = self._try_restore_luks_header_backup(passphrase)
             if not unlocked:
-                raise err
+                raise
         except GLib.Error as err:
             logger.error(f"Failed to unlock {self.device_path}: {err.message}")
 
