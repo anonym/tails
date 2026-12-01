@@ -1,6 +1,7 @@
 #!/usr/bin/python3 -I
 
 import gettext
+import logging
 import re
 import subprocess
 import sys
@@ -16,6 +17,20 @@ from gi.repository import Notify  # NOQA: E402
 
 gettext.textdomain("tails")
 _ = gettext.gettext
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
+
+def reverse_gettext(text):
+    try:
+        trans = gettext.translation("tails")
+        for original, translated in trans._catalog.items():  # NOQA: SLF001
+            if translated == text:
+                return original
+    except FileNotFoundError:
+        pass
+    return text
 
 
 class Notification:
@@ -39,6 +54,9 @@ class Notification:
         self.notification.connect("closed", lambda *x: sys.exit(0))
 
         self.notification.show()
+        logger.warning(
+            "%s: %s", reverse_gettext(self.title), reverse_gettext(self.body)
+        )
 
     def cb_notification_clicked(self, notification, action, user_data=None):
         if action == "update":
