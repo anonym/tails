@@ -100,13 +100,16 @@ def last_flatpak_ostree_appstream_commit_date():
             .strip()
         )
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        logger.exception("Failed to look up OSTree AppStream commit")
         return None
     m = re.search(r"^Date:\s*(.+)$", appstream_info, re.MULTILINE)
     if m is None:
+        logger.error("No Date field found in OSTree AppStream commit")
         return None
     try:
         return datetime.fromisoformat(m.group(1))
     except ValueError:
+        logger.exception("Failed to parse OSTree commit date")
         return None
 
 
