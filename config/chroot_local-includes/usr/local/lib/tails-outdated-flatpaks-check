@@ -40,9 +40,9 @@ def reverse_gettext(text):
 
 
 class Notification:
-    def __init__(self, body, doc_section="update-problems"):
-        self.title = _("Flatpak updates are out of date")
-        self.body = body
+    def __init__(self, doc_section="update-problems"):
+        self.title = _("Flatpak updates failed")
+        self.body = _("You might be missing important security updates.")
         self.doc_section = doc_section
 
         Notify.init("net.tails.outdated-flatpaks-check")
@@ -52,10 +52,13 @@ class Notification:
         self.notification.set_hint("transient", GLib.Variant("b", True))
         self.notification.set_timeout(0)
         self.notification.add_action(
-            "update", _("Check for updates"), self.cb_notification_clicked
+            "update", _("Check Manually"), self.cb_notification_clicked
         )
         self.notification.add_action(
-            "documentation", _("Learn More"), self.cb_notification_clicked
+            "documentation", _("Troubleshoot"), self.cb_notification_clicked
+        )
+        self.notification.add_action(
+            "ignore", _("Ignore"), self.cb_notification_clicked
         )
         self.notification.connect("closed", lambda *x: sys.exit(0))
 
@@ -131,10 +134,7 @@ if __name__ == "__main__":
     mainloop = GLib.MainLoop.new(None, False)
 
     if flatpak_ostree_appstream_is_outdated():
-        Notification(
-            _("Flatpak Appstream is outdated"),
-            doc_section="outdated-appstream",
-        )
+        Notification(doc_section="outdated-appstream")
     else:
         sys.exit(0)
 
