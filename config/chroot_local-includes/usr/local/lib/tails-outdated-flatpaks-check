@@ -38,8 +38,7 @@ class Notification:
         # We need to hold a reference to the notification until the callbacks
         # are called. That's why we use an instance variable.
         self.notification = Notify.Notification.new(self.title, self.body)
-        self.notification.set_hint("transient", GLib.Variant("b", True))
-        self.notification.set_timeout(0)
+        self.notification.set_urgency(Notify.Urgency.CRITICAL)
         self.notification.add_action(
             "update", _("Check Manually"), self.cb_notification_clicked
         )
