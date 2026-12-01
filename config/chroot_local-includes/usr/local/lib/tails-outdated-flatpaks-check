@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import gi
+import systemd.journal
 from gi.repository import GLib
 
 gi.require_version("Notify", "0.7")
@@ -19,7 +20,12 @@ gettext.textdomain("tails")
 _ = gettext.gettext
 
 logger = logging.getLogger(__name__)
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(
+    handlers=[
+        systemd.journal.JournalHandler(SYSLOG_IDENTIFIER="outdated-flatpaks-check")
+    ],
+    level=logging.INFO,
+)
 
 
 def reverse_gettext(text):
