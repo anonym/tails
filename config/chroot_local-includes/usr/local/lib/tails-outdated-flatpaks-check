@@ -28,17 +28,6 @@ logging.basicConfig(
 )
 
 
-def reverse_gettext(text):
-    try:
-        trans = gettext.translation("tails")
-        for original, translated in trans._catalog.items():  # NOQA: SLF001
-            if translated == text:
-                return original
-    except FileNotFoundError:
-        pass
-    return text
-
-
 class Notification:
     def __init__(self, doc_section="update-problems"):
         self.title = _("Flatpak updates failed")
@@ -63,9 +52,6 @@ class Notification:
         self.notification.connect("closed", lambda *x: sys.exit(0))
 
         self.notification.show()
-        logger.warning(
-            "%s: %s", reverse_gettext(self.title), reverse_gettext(self.body)
-        )
 
     def cb_notification_clicked(self, notification, action, user_data=None):
         if action == "update":
@@ -134,6 +120,7 @@ if __name__ == "__main__":
     mainloop = GLib.MainLoop.new(None, False)
 
     if flatpak_ostree_appstream_is_outdated():
+        logger.warning("Flatpak AppStream is outdated")
         Notification(doc_section="outdated-appstream")
     else:
         sys.exit(0)
