@@ -249,7 +249,7 @@ Given /^I start Tails from (.+?) drive "(.+?)"( with network unplugged)?( and I 
       $vm.file_exist?(ASP_CONF) && !$vm.file_empty?(ASP_CONF)
     step 'I set an administration password' if admin_password
     step 'I log in to a new session'
-    step 'the Additional Software installation service has started' \
+    step 'the Additional Debian Packages installation service has started' \
       if @additional_software_expected_to_start
     if network_unplugged
       step 'all notifications have disappeared'
@@ -736,7 +736,7 @@ Then /^I wait( for a long time)? until Tor is ready$/ do |long_wait|
   # When we test for ASP upgrade failure the following tests would fail,
   # so let's skip them in this case.
   unless $vm.file_exist?('/run/live-additional-software/doomed_to_fail')
-    step 'the Additional Software upgrade service has started' \
+    step 'the Additional Debian Packages upgrade service has started' \
       if @additional_software_expected_to_start
     begin
       try_for(30) { $vm.execute('systemctl is-system-running').success? }
@@ -953,16 +953,16 @@ When /^I warm reboot the computer$/ do
   $vm.spawn('reboot')
 end
 
-Given /^the package "([^"]+)" is( not)? installed( after Additional Software has been (installed|upgraded))?$/ do |package, absent, asp, operation|
+Given /^the package "([^"]+)" is( not)? installed( after Additional Debian Packages has been (installed|upgraded))?$/ do |package, absent, asp, operation|
   if absent
     wait_for_package_removal(package)
   else
     if asp
       case operation
       when 'installed'
-        step 'the Additional Software installation service has started'
+        step 'the Additional Debian Packages installation service has started'
       when 'upgraded'
-        step 'the Additional Software upgrade service has started'
+        step 'the Additional Debian Packages upgrade service has started'
       else
         raise "Unsupported operation: #{operation}"
       end

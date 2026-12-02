@@ -1,4 +1,4 @@
-Then /^the Additional Software (upgrade|installation) service has started$/ do |service|
+Then /^the Additional Debian Packages (upgrade|installation) service has started$/ do |service|
   case service
   when 'installation'
     service_name = 'tails-additional-software-install.service'
@@ -12,18 +12,18 @@ Then /^the Additional Software (upgrade|installation) service has started$/ do |
   end
 end
 
-Then /^I am notified I can not use Additional Software for "([^"]*)"$/ do |package|
+Then /^I am notified I can not use Additional Debian Packages for "([^"]*)"$/ do |package|
   title = "You could install #{package} automatically when starting Tails"
   step "I see the \"#{title}\" notification after at most 300 seconds"
 end
 
 Then /^I am notified that the installation succeeded$/ do
-  title = 'Additional software installed successfully'
+  title = 'Additional Debian packages installed successfully'
   step "I see the \"#{title}\" notification after at most 300 seconds"
 end
 
-Then /^I am proposed to add the "([^"]*)" package to my Additional Software$/ do |package|
-  title = "Add #{package} to your additional software?"
+Then /^I am proposed to add the "([^"]*)" package to my Additional Debian Packages$/ do |package|
+  title = "Add #{package} to your additional Debian packages?"
   step "I see the \"#{title}\" notification after at most 300 seconds"
 end
 
@@ -35,22 +35,22 @@ def click_gnome_shell_notification_button(title)
     .click
 end
 
-Then /^I create a persistent storage and activate the Additional Software feature$/ do
+Then /^I create a persistent storage and activate the Additional Debian Packages feature$/ do
   click_gnome_shell_notification_button('Create Persistent Storage')
-  step 'I create a persistent partition for Additional Software'
+  step 'I create a persistent partition for Additional Debian Packages'
   assert_additional_software_persistent_storage_feature_is_enabled
 end
 
 def assert_additional_software_persistent_storage_feature_is_enabled
   assert persistent_storage_main_frame.child('Personal Documents', roleName: 'label')
   additional_software_switch = persistent_storage_main_frame.child(
-    'Activate Additional Software',
+    'Activate Debian Packages',
     roleName: 'toggle button'
   )
   assert additional_software_switch.checked?
 end
 
-Then /^Additional Software is correctly configured for package "([^"]*)"$/ do |package|
+Then /^Additional Debian Packages is correctly configured for package "([^"]*)"$/ do |package|
   try_for(30) do
     assert($vm.file_exist?(ASP_CONF), 'ASP configuration file not found')
     step 'all persistence configuration files have safe access rights'
@@ -68,7 +68,7 @@ Then /^Additional Software is correctly configured for package "([^"]*)"$/ do |p
   end
 end
 
-Then /^"([^"]*)" is not in the list of Additional Software$/ do |package|
+Then /^"([^"]*)" is not in the list of Additional Debian Packages$/ do |package|
   assert($vm.file_exist?(ASP_CONF), 'ASP configuration file not found')
   step 'all persistence configuration files have safe access rights'
   try_for(30) do
@@ -76,7 +76,7 @@ Then /^"([^"]*)" is not in the list of Additional Software$/ do |package|
   end
 end
 
-When /^I (refuse|accept) (adding|removing) "(?:[^"]*)" (?:to|from) Additional Software$/ do |decision, action|
+When /^I (refuse|accept) (adding|removing) "(?:[^"]*)" (?:to|from) Additional Debian Packages$/ do |decision, action|
   case action
   when 'adding'
     case decision
@@ -99,7 +99,7 @@ When /^I (refuse|accept) (adding|removing) "(?:[^"]*)" (?:to|from) Additional So
   end
 end
 
-Given /^I remove "([^"]*)" from the list of Additional Software using Additional Software GUI$/ do |package|
+Given /^I remove "([^"]*)" from the list of Additional Debian Packages using Additional Debian Packages GUI$/ do |package|
   asp_gui = Dogtail::Application.new('tails-additional-software-config')
   installed_package = asp_gui.child(package, roleName: 'label')
   # We can't use the click action here because this button causes a
@@ -112,7 +112,7 @@ Given /^I remove "([^"]*)" from the list of Additional Software using Additional
   deal_with_polkit_prompt(@sudo_password)
 end
 
-When /^I prepare the Additional Software upgrade process to fail$/ do
+When /^I prepare the Additional Debian Packages upgrade process to fail$/ do
   # Remove the newest cowsay package from the APT cache with a DPKG hook
   # before it gets upgraded so that we simulate a failing upgrade.
   failing_dpkg_hook = <<~HOOK
@@ -133,15 +133,15 @@ end
 
 Then /^I can open the (.+) documentation from the notification$/ do |software|
   title = {
-    'Additional Software' => 'Tails - Install by cloning',
-    'Secure Boot'         => 'Tails - Secure Boot certificates update',
+    'Additional Debian Packages' => 'Tails - Install by cloning',
+    'Secure Boot'                => 'Tails - Secure Boot certificates update',
   }[software]
   click_gnome_shell_notification_button('Learn More')
   try_for(60) { @torbrowser = Dogtail::Application.new('Firefox') }
   step "\"#{title}\" has loaded in the Tor Browser"
 end
 
-Then /^the Additional Software dpkg hook has been run for package "([^"]*)" and notices the persistence is locked$/ do |package|
+Then /^the Additional Debian Packages dpkg hook has been run for package "([^"]*)" and notices the persistence is locked$/ do |package|
   asp_logs = "#{ASP_STATE_DIR}/log"
   assert(!$vm.file_empty?(asp_logs))
   try_for(180, delay: 2) do
@@ -156,12 +156,12 @@ Then /^the Additional Software dpkg hook has been run for package "([^"]*)" and 
   end
 end
 
-When /^I can open the Additional Software configuration window from the notification$/ do
+When /^I can open the Additional Debian Packages configuration window from the notification$/ do
   click_gnome_shell_notification_button('Configure')
   Dogtail::Application.new('tails-additional-software-config')
 end
 
-Then /^I can open the Additional Software log file from the notification$/ do
+Then /^I can open the Additional Debian Packages log file from the notification$/ do
   # Like in other step definitions in this file we would like to use
   # click_gnome_shell_notification_button() to click the 'Show Log'
   # button, but there's a race with other notifications that want to
@@ -171,7 +171,7 @@ Then /^I can open the Additional Software log file from the notification$/ do
   # (tails#21443)
   # Open GNOME Shell's notification list
   @screen.click(@screen.w / 2, 8)
-  title = 'The installation of your additional software failed'
+  title = 'The installation of your additional Debian packages failed'
   notification = gnome_shell
                  .children(roleName: 'notification')
                  .find do |node|

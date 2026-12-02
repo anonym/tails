@@ -10,12 +10,12 @@ import subprocess
 
 import additional_software
 from additional_software import (
-    notify_failure,
+    APT_LISTS_DIR,
     OLD_APT_LISTS_DIR,
     get_additional_packages,
     has_additional_packages_list,
     notify,
-    APT_LISTS_DIR,
+    notify_failure,
 )
 from tailslib import LIVE_USERNAME
 from tailslib.locale import apply_selected_locale
@@ -25,9 +25,13 @@ gettext.textdomain("tails")
 _ = gettext.gettext
 
 
+# set_up_logging() fixes the problem LOG015 is about
+# ruff: noqa: LOG015
+
+
 def upgrade_additional_packages():
-    """Subcommand which upgrades all additional packages."""
-    logging.info("Starting to upgrade additional software...")
+    """Subcommand which upgrades all additional Debian packages."""
+    logging.info("Starting to upgrade additional Debian packages...")
 
     if not has_additional_packages_list():
         return True
@@ -42,7 +46,7 @@ def upgrade_additional_packages():
     if apt_get_returncode:
         logging.warning("Warning: the update failed.")
         notify_failure(
-            _("The check for upgrades of your additional software failed"),
+            _("The check for upgrades of your additional Debian packages failed"),
             _(
                 "Please check your network connection, "
                 "restart Tails, or read the system log to "
@@ -54,7 +58,7 @@ def upgrade_additional_packages():
         logging.info("The upgrade was successful.")
     else:
         notify_failure(
-            _("The upgrade of your additional software failed"),
+            _("The upgrade of your additional Debian packages failed"),
             _(
                 "Please check your network connection, "
                 "restart Tails, or read the system log to "
@@ -83,11 +87,11 @@ def upgrade_additional_packages():
 
 
 def install_additional_packages(upgrade_mode=False):
-    """Subcommand which activates and installs all additional packages.
+    """Subcommand which activates and installs all additional Debian packages.
 
     If upgrade_mode is True, don't attempt to restore old apt lists and don't
     notify the user using desktop notifications."""
-    logging.info("Starting to install additional software...")
+    logging.info("Starting to install additional Debian packages...")
 
     if not has_additional_packages_list():
         return True
@@ -104,10 +108,10 @@ def install_additional_packages(upgrade_mode=False):
         logging.warning("Found a copy of old APT lists, restoring it.")
         try:
             restore_old_apt_lists()
-        except Exception as e:
-            logging.warning(
+        except Exception:
+            logging.exception(
                 "Restoring old APT lists failed with %r, "
-                "deleting them and proceeding anyway." % e
+                "deleting them and proceeding anyway.",
             )
         # In all cases, delete the old APT lists: if they could be
         # restored we don't need them anymore (and we don't want to
@@ -124,11 +128,11 @@ def install_additional_packages(upgrade_mode=False):
     installing_notification_id: int | None = None
     if not upgrade_mode:
         installing_notification_id = notify(
-            _("Installing your additional software from persistent storage..."),
+            _("Installing your Debian packages from the Persistent Storage..."),
             _("This can take several minutes."),
             return_id=True,
         )
-    logging.info("Will install the following packages: %s" % " ".join(packages))
+    logging.info("Will install the following packages: %s", " ".join(packages))
     apt_get_returncode = _launch_apt_get(
         [
             "--no-remove",
@@ -139,11 +143,13 @@ def install_additional_packages(upgrade_mode=False):
         ]
     )
     if apt_get_returncode:
-        logging.warning("Warning: installation of %s failed" % " ".join(packages))
+        logging.warning("Warning: installation of %s failed", " ".join(packages))
         if not upgrade_mode:
             if installing_notification_id is not None:
                 _close_notification(installing_notification_id)
-            notify_failure(_("The installation of your additional software failed"))
+            notify_failure(
+                _("The installation of your additional Debian packages failed")
+            )
         return False
     else:
         logging.info("Installation completed successfully.")
@@ -155,10 +161,10 @@ def install_additional_packages(upgrade_mode=False):
             # return until the notification is clicked. The notification
             # process could be detached, and handle the "configure" action
             # itself.
-            #  if _notify(_("Additional software installed successfully"),
+            #  if _notify(_("Additional Debian packages installed successfully"),
             #             accept_label=_("Configure")):
             #      show_configuration_window()
-            notify(_("Additional software installed successfully"))
+            notify(_("Additional Debian packages installed successfully"))
         return True
 
 
@@ -189,7 +195,7 @@ def _launch_apt_get(specific_args: list[str]):
             logging.info(line.rstrip())
     apt_get.wait()
     if apt_get.returncode:
-        logging.warning("apt-get exited with returncode %i" % apt_get.returncode)
+        logging.warning("apt-get exited with returncode %i", apt_get.returncode)
     return apt_get.returncode
 
 
@@ -234,9 +240,7 @@ def _close_notification(notification_id):
             "/bin/sudo",
             "-u",
             LIVE_USERNAME,
-            "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus".format(
-                uid=pwd.getpwnam(LIVE_USERNAME).pw_uid
-            ),
+            f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{pwd.getpwnam(LIVE_USERNAME).pw_uid}/bus",
             "gdbus",
             "call",
             "--session",

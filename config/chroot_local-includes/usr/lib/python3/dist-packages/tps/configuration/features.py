@@ -1,8 +1,9 @@
 import inspect
 
 from tailslib.features import flatpak_is_enabled
-from tps.configuration.conflicting_app import ConflictingApp
+
 from tps.configuration.binding import Binding
+from tps.configuration.conflicting_app import ConflictingApp
 from tps.configuration.feature import Feature
 
 
@@ -48,7 +49,7 @@ class TorConfiguration(Feature):
 
 class AdditionalSoftware(Feature):
     Id = "AdditionalSoftware"
-    translatable_name = "Additional Software"
+    translatable_name = "Debian Packages"
     Bindings = (
         Binding("apt/cache", "/var/cache/apt/archives"),
         Binding("apt/lists", "/var/lib/apt/lists"),

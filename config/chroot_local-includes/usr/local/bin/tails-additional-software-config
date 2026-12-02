@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 
-"""User interface to configure Tails Additional Software."""
+"""User interface to configure additional Debian packages."""
 
 import gettext
 import os
@@ -11,15 +11,15 @@ import time
 
 import apt.cache
 import gi
+
+gi.require_version("Gtk", "3.0")
 from additional_software import (  # NOQA: E402
     filter_package_details,
     get_additional_packages,
     get_packages_list_path,
 )
-from gi.repository import Gio  # NOQA: E402
+from gi.repository import Gio, Gtk  # NOQA: E402
 
-gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk  # NOQA: E402
 from tailslib.persistence import (  # NOQA: E402
     additional_software_persistence_feature_is_active,
     has_persistence,
@@ -94,7 +94,7 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
             # in this case this is actually irrelevant, as this program has no privileges.
             # qa-tails-20745-ok
             appinfo = Gio.DesktopAppInfo.new_from_filename(
-                f"/usr/share/applications/{desktop}"
+                f"/usr/share/applications/{desktop}",
             )
             appinfo.launch()
             return True
@@ -107,9 +107,9 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
             Gtk.ButtonsType.NONE,
             # Translators: Don't translate {package}, it's a placeholder and will be replaced.
             _(
-                "Remove {package} from your additional software? "
+                "Remove {package} from your additional Debian packages? "
                 "This will stop installing the package "
-                "automatically."
+                "automatically.",
             ).format(package=package_name),
         )
         dialog.add_button(Gtk.STOCK_CANCEL, Gtk.ResponseType.REJECT)
@@ -130,7 +130,7 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
             [
                 "/usr/local/bin/gtk-abspath-launch",
                 "/usr/share/applications/org.boum.tails.PersistentStorage.desktop",
-            ]
+            ],
         )
 
     def _wait_for_persistence_ready(self):
@@ -148,7 +148,8 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
             packages = self.get_config_func()
         except Exception as e:  # noqa: BLE001
             self.__show_exception_dialog(
-                _("Failed to read additional software configuration"), e
+                _("Failed to read additional Debian packages configuration"),
+                e,
             )
             self.hide()
             return
@@ -172,18 +173,21 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
                 hbox.pack_start(vbox, expand=True, fill=True, padding=12)
 
                 remove_button = Gtk.Button.new_from_icon_name(
-                    "window-close-symbolic", Gtk.IconSize.SMALL_TOOLBAR
+                    "window-close-symbolic",
+                    Gtk.IconSize.SMALL_TOOLBAR,
                 )
                 remove_button.set_relief(Gtk.ReliefStyle.NONE)
                 remove_button.set_tooltip_text(
                     # Translators: Don't translate {package}, it's a placeholder and will be replaced.
                     _("Stop installing {package} automatically").format(
-                        package=package_name
-                    )
+                        package=package_name,
+                    ),
                 )
                 remove_button.get_accessible().set_name(_("Remove"))
                 remove_button.connect(
-                    "clicked", self.cb_listboxrow_remove_button_clicked, package_name
+                    "clicked",
+                    self.cb_listboxrow_remove_button_clicked,
+                    package_name,
                 )
                 hbox.pack_end(remove_button, expand=False, fill=False, padding=0)
 
@@ -198,21 +202,21 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
             self.stack.set_visible_child(self.package_list_page)
             self.install_label.set_markup(
                 _(
-                    "To add more, install some software using "
+                    "To add more, install some Debian packages using "
                     '<a href="synaptic.desktop">Synaptic Package Manager</a> '
                     'or <a href="org.gnome.Console.desktop">APT on the '
-                    "command line</a>."
-                )
+                    "command line</a>.",
+                ),
             )
         else:
             self.stack.set_visible_child(self.no_package_page)
             self.install_label.set_markup(
                 _(
-                    "To do so, install some software using "
+                    "To do so, install some Debian packages using "
                     '<a href="synaptic.desktop">Synaptic Package Manager</a> '
                     'or <a href="org.gnome.Console.desktop">APT on the '
-                    "command line</a>."
-                )
+                    "command line</a>.",
+                ),
             )
             if has_unlocked_persistence():
                 # The label from the UI file is good unmodified
@@ -222,24 +226,24 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
                     _(
                         "To do so, unlock your Persistent Storage "
                         "when starting Tails and "
-                        "install some software using "
+                        "install some Debian packages using "
                         '<a href="synaptic.desktop">Synaptic Package '
                         "Manager</a> or "
                         '<a href="org.gnome.Console.desktop">APT on the '
-                        "command line</a>."
-                    )
+                        "command line</a>.",
+                    ),
                 )
             elif is_tails_media_writable():
                 self.persistence_button.set_visible(True)
                 self.install_label.set_markup(
                     _(
                         "To do so, create a Persistent Storage and install some "
-                        "software using "
+                        "Debian packages using "
                         '<a href="synaptic.desktop">Synaptic Package '
                         "Manager</a> or "
                         '<a href="org.gnome.Console.desktop">APT on the '
-                        "command line</a>."
-                    )
+                        "command line</a>.",
+                    ),
                 )
                 # Start a thread to update the app when the Persistent Storage
                 # is ready.
@@ -252,15 +256,17 @@ class ASPConfigApplicationWindow(Gtk.ApplicationWindow):
                 self.install_label.set_markup(
                     _(
                         "To do so, install Tails on a USB stick "
-                        "and create a Persistent Storage."
-                    )
+                        "and create a Persistent Storage.",
+                    ),
                 )
 
 
 class ASPConfigApplication(Gtk.Application):
     def __init__(self, *args, **kwargs):
         super().__init__(
-            *args, application_id="org.boum.tails.AdditionalSoftware", **kwargs
+            *args,
+            application_id="org.boum.tails.AdditionalSoftware",
+            **kwargs,
         )
 
     def do_activate(self):
@@ -276,10 +282,11 @@ class ASPConfigApplication(Gtk.Application):
         )
 
         packages_list_file = Gio.File.new_for_path(
-            get_packages_list_path(return_nonexistent=True)
+            get_packages_list_path(return_nonexistent=True),
         )
         self.packages_list_monitor = packages_list_file.monitor(
-            Gio.FileMonitorFlags.NONE, None
+            Gio.FileMonitorFlags.NONE,
+            None,
         )
         self.packages_list_monitor.connect("changed", self.cb_packages_list_changed)
 

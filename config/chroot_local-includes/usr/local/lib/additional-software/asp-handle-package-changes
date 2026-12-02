@@ -5,6 +5,7 @@
 Retrieve the list of packages saved by apt_hook_pre, filter packages not
 interesting and pass the resulting list to the appropriate method.
 """
+
 import argparse
 import fcntl
 import gettext
@@ -15,26 +16,24 @@ import sys
 import time
 from pathlib import Path
 
-import apt.cache
-
 import additional_software
+import apt.cache
 from additional_software import (
+    ASP_STATE_INSTALLER_ASKED,
     add_additional_packages,
     notify,
     notify_failure,
-    ASP_STATE_INSTALLER_ASKED,
     remove_additional_packages,
     setup_additional_packages,
 )
 from tailslib.locale import apply_selected_locale
 from tailslib.persistence import (
-    has_unlocked_persistence,
+    additional_software_persistence_feature_is_active,
     has_persistence,
+    has_unlocked_persistence,
     is_tails_media_writable,
     spawn_tps_frontend,
-    additional_software_persistence_feature_is_active,
 )
-
 
 apply_selected_locale()
 gettext.textdomain("tails")
@@ -43,23 +42,27 @@ _ = gettext.gettext
 LOCK_FILE = "/run/live-additional-software/handle-package-changes-lock"
 
 
-def handle_installed_packages(packages: set[str]):
-    """Configure packages as additional software packages if the user wants to.
+# set_up_logging() fixes the problem LOG015 is about
+# ruff: noqa: LOG015
 
-    Ask the user if packages should be added to additional software, and
+
+def handle_installed_packages(packages: set[str]):
+    """Configure packages as additional Debian packages if the user wants to.
+
+    Ask the user if packages should be added to additional Debian packages, and
     actually add them if requested.
     """
-    logging.info("New packages manually installed: %s" % packages)
+    logging.info("New packages manually installed: %s", packages)
     if has_unlocked_persistence():
         # Translators: Don't translate {packages}, it's a placeholder and will
         # be replaced.
         if notify(
-            _("Add {packages} to your additional software?").format(
+            _("Add {packages} to your additional Debian packages?").format(
                 packages=_format_iterable(packages)
             ),
             _(
-                "To install it automatically from your persistent "
-                "storage when starting Tails."
+                "To install it automatically from your Persistent "
+                "Storage when starting Tails."
             ),
             _("Install Every Time"),
             _("Install Only Once"),
@@ -68,12 +71,12 @@ def handle_installed_packages(packages: set[str]):
             try:
                 setup_additional_packages()
                 add_additional_packages(packages)
-            except Exception as e:
-                logging.exception("failed to add additional packages")
+            except Exception:
+                logging.exception("failed to add additional Debian packages")
                 notify_failure(
-                    _("The configuration of your additional software failed.")
+                    _("The configuration of your additional Debian packages failed.")
                 )
-                raise e
+                raise
     elif has_persistence():
         # When a package is installed with a persistent storage locked, don't
         # show any notification.
@@ -86,19 +89,19 @@ def handle_installed_packages(packages: set[str]):
         # probably do it with their persistent storage unlock as well and would
         # learn about this feature when it's most relevant for them.
         logging.warning(
-            "Warning: persistence storage is locked, can't add additional software."
+            "Warning: persistence storage is locked, can't add additional Debian package."
         )
     elif is_tails_media_writable():
         # Translators: Don't translate {packages}, it's a placeholder and will
         # be replaced.
         if notify(
-            _("Add {packages} to your additional software?").format(
+            _("Add {packages} to your additional Debian packages?").format(
                 packages=_format_iterable(packages)
             ),
             _(
                 "To install it automatically when starting Tails, you "
                 "can create a Persistent Storage and activate the "
-                "<b>Additional Software</b> feature."
+                "<b>Debian Packages</b> feature."
             ),
             _("Create Persistent Storage"),
             _("Install Only Once"),
@@ -106,17 +109,17 @@ def handle_installed_packages(packages: set[str]):
         ):
             try:
                 create_persistence_and_setup_additional_packages(packages)
-            except Exception as e:
+            except Exception:
                 logging.exception("failed to create Persistent Storage")
                 notify_failure(
-                    _("The configuration of your additional software failed."),
+                    _("The configuration of your additional Debian packages failed."),
                     _("Creating your Persistent Storage failed."),
                 )
-                raise e
+                raise
     else:  # It's impossible to have a persistent storage
         logging.warning("Cannot create Persistent Storage on this media.")
         if not os.path.isfile(ASP_STATE_INSTALLER_ASKED):
-            open(ASP_STATE_INSTALLER_ASKED, "a").close()
+            Path(ASP_STATE_INSTALLER_ASKED).touch()
             # Translators: Don't translate {packages}, it's a placeholder and
             # will be replaced.
             notify(
@@ -132,12 +135,12 @@ def handle_installed_packages(packages: set[str]):
 def create_persistence_and_setup_additional_packages(packages: set[str]):
     """Create persistence and add packages to its configuration.
 
-    Create a new persistence with additional packages enabled.
-    Then add the packages to additional packages configuration.
+    Create a new persistence with additional Debian packages enabled.
+    Then add the packages to additional Debian packages configuration.
 
     packages should be a list of packages names.
     """
-    logging.info("Creating new persistent volume")
+    logging.info("Creating new Persistent Storage")
     # We start tps-frontend in the background and don't wait for it
     # to exit, which may or may not ever happen.
     tps_frontend_service = spawn_tps_frontend()
@@ -173,21 +176,21 @@ def create_persistence_and_setup_additional_packages(packages: set[str]):
             return
         time.sleep(2)
 
-    logging.info("Persistent Storage is ready, setting up additional packages")
+    logging.info("Persistent Storage is ready, setting up additional Debian packages")
     add_additional_packages(packages)
 
 
 def handle_removed_packages(packages: set[str]):
-    """Removes packages from additional software packages if the user wants to.
+    """Removes packages from additional Debian packages if the user wants to.
 
-    Ask the user if packages should be removed from additional software, and
+    Ask the user if packages should be removed from additional Debian packages, and
     actually remove them if requested.
     """
-    logging.info("Additional packages removed: %s" % packages)
+    logging.info("Additional Debian packages removed: %s", packages)
     # Translators: Don't translate {packages}, it's a placeholder and will be
     # replaced.
     if notify(
-        _("Remove {packages} from your additional software?").format(
+        _("Remove {packages} from your additional Debian packages?").format(
             packages=_format_iterable(packages)
         ),
         # Translators: Don't translate {packages}, it's a placeholder
@@ -201,10 +204,12 @@ def handle_removed_packages(packages: set[str]):
     ):
         try:
             remove_additional_packages(packages)
-        except Exception as e:
-            logging.exception("failed to remove additional packages")
-            notify_failure(_("The configuration of your additional software failed."))
-            raise e
+        except Exception:
+            logging.exception("failed to remove additional Debian packages")
+            notify_failure(
+                _("The configuration of your additional Debian packages failed.")
+            )
+            raise
 
 
 def _format_iterable(iterable):
@@ -239,19 +244,22 @@ def main():
     # concurrently, which would lead to race conditions (see #16034) and
     # incorrect behavior (asking the user twice about the same package).
     logging.info("Acquiring lock")
-    lock_file = open(LOCK_FILE, "w")
-    fcntl.flock(lock_file, fcntl.LOCK_EX)
+    with open(LOCK_FILE, "w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        handle_package_changes(Path(args.installed), Path(args.removed))
 
+    logging.info("Exiting")
+
+
+def handle_package_changes(installed_packages_file: Path, removed_packages_file: Path):
     logging.info("Examining package changes")
 
-    installed_packages = list()
-    installed_packages_file = Path(args.installed)
+    installed_packages = []
     if installed_packages_file.exists():
         installed_packages = installed_packages_file.read_text().splitlines()
         installed_packages_file.unlink()
 
-    removed_packages = list()
-    removed_packages_file = Path(args.removed)
+    removed_packages = []
     if removed_packages_file.exists():
         removed_packages = removed_packages_file.read_text().splitlines()
         removed_packages_file.unlink()
@@ -286,8 +294,6 @@ def main():
     )
     if additional_packages_removed:
         handle_removed_packages(additional_packages_removed)
-
-    logging.info("Exiting")
 
 
 if __name__ == "__main__":
