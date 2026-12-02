@@ -219,9 +219,10 @@ Tails mitigation: [[!tails_ticket 21924]]
 This won't happen: GNOME Software won't download upgrades on a metered connection.
 
 Note: use `nmcli -f GENERAL.DEVICE,GENERAL.METERED dev show` to check whether
-NetworkManager thinks a given connection is metered. The corresponding checkbox
-can be unticked in the GUI even when the backend knows a connection is metered
-(and GNOME Software will therefore be aware as well).
+NetworkManager thinks a given connection is metered. In the settings
+for a given connection, the *Metered connection* checkbox
+can be in non-checked state even when the backend knows a connection is metered
+(and GNOME Software will therefore be aware as well), which can be confusing.
 
 #### Upgrades downloading in the background impact user's network activities
 
