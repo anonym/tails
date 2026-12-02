@@ -50,6 +50,7 @@ class Notification:
         )
         self.notification.connect("closed", lambda *x: sys.exit(0))
 
+    def show(self):
         self.notification.show()
 
     def cb_notification_clicked(self, notification, action, user_data=None):
@@ -120,7 +121,7 @@ if __name__ == "__main__":
 
     if flatpak_ostree_appstream_is_outdated():
         logger.warning("Flatpak AppStream is outdated")
-        Notification(doc_section="outdated-appstream")
+        Notification(doc_section="outdated-appstream").show()
     else:
         sys.exit(0)
 
