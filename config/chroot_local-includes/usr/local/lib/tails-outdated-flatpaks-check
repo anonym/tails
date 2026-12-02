@@ -112,6 +112,16 @@ def flatpak_ostree_appstream_is_outdated(days=7):
     date = last_flatpak_ostree_appstream_commit_date()
     if date is None:
         return False
+    # We are approximating "outdated" as "at most N days old" but that
+    # is just a rough, quite arbitrary cutoff, so accuracy isn't very
+    # relevant since we at worst see the notification a bit
+    # early/late. So we assume the following:
+    # * Tails' clock is a few hours wrong: since Tor must have
+    #   bootstrapped we know from the consensus TTL that the system
+    #   clock is at most 3 hours in the future.
+    # * Flathub updates its AppStream at least once in each N day
+    #   period: In practice it seems to update multiple times per
+    #   hour.
     return date < datetime.now(UTC) - timedelta(days)
 
 
