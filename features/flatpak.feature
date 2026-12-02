@@ -76,3 +76,9 @@ Feature: Installing and running Flatpak apps in Tails
     # *specifically* is not asking for filesystems=host anymore (ie: because its
     # developers changed the app's manifest)
     And org.videolan.VLC asks access to filesystems=host
+
+  Scenario: Flatpak AppStream is outdated
+    Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
+    And the Flatpak AppStream is outdated
+    When Tails checks if the Flatpak AppStream is outdated
+    Then I see the "Flatpak updates failed" notification after at most 10 seconds
