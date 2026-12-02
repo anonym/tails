@@ -11,25 +11,21 @@ import time
 
 import apt.cache
 import gi
-
+from additional_software import (  # NOQA: E402
+    filter_package_details,
+    get_additional_packages,
+    get_packages_list_path,
+)
 from gi.repository import Gio  # NOQA: E402
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # NOQA: E402
-
 from tailslib.persistence import (  # NOQA: E402
     additional_software_persistence_feature_is_active,
-    has_unlocked_persistence,
     has_persistence,
+    has_unlocked_persistence,
     is_tails_media_writable,
 )
-
-from additional_software import (  # NOQA: E402
-    get_additional_packages,
-    get_packages_list_path,
-    filter_package_details,
-)
-
 
 gettext.install("tails")
 _ = gettext.gettext
