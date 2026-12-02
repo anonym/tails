@@ -1,5 +1,6 @@
 #!/usr/bin/python3 -I
 
+import argparse
 import gettext
 import logging
 import re
@@ -126,7 +127,12 @@ def flatpak_ostree_appstream_is_outdated(days=7):
 
 
 if __name__ == "__main__":
-    time.sleep(5 * 60)
+    argparser = argparse.ArgumentParser()
+    argparser.add_argument("--no-wait", action="store_true", default=False)
+    args = argparser.parse_args()
+
+    if not args.no_wait:
+        time.sleep(5 * 60)
     mainloop = GLib.MainLoop.new(None, False)
 
     if flatpak_ostree_appstream_is_outdated():
