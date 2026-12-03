@@ -118,9 +118,9 @@ unless defined? CHECKPOINTS
         ],
       },
 
-      'flatpak-usb-install-with-persistence-without-network-logged-in' => {
+      'flatpak-usb-install-without-network-logged-in'                  => {
         temporary:         true,
-        description:       'I have started Tails without network with the Flatpak feature from a USB drive with a persistent partition enabled and logged in',
+        description:       'I have started Tails without network with the Flatpak feature from a USB drive without a persistent partition and logged in',
         parent_checkpoint: nil,
         steps:             [
           'I set Tails to boot with options "flatpak"',
@@ -138,6 +138,14 @@ unless defined? CHECKPOINTS
           # usb-install-logged-in
           'I log in to a new session',
           'all notifications have disappeared',
+        ],
+      },
+
+      'flatpak-usb-install-with-persistence-without-network-logged-in' => {
+        temporary:         true,
+        description:       'I have started Tails without network with the Flatpak feature from a USB drive with a persistent partition enabled and logged in',
+        parent_checkpoint: 'flatpak-usb-install-without-network-logged-in',
+        steps:             [
           # usb-install-with-persistence-tails-greeter
           'I create a persistent partition',
           'a Tails persistence partition exists on USB drive "__internal"',
