@@ -88,6 +88,11 @@ Then /^the (.*) Flatpak is (un)?installed after at most (\d+) seconds$/ do |app_
   end
 end
 
+Given /^the (.+) Flatpak is not installed$/ do |app_id|
+  assert(!installed_flatpak_apps.include?(app_id),
+         "The #{app_id} Flatpak is installed")
+end
+
 When /^I start the (.*) Flatpak$/ do |app_id|
   launch_user_flatpak_app(app_id, check_started: false)
 end
@@ -289,4 +294,54 @@ end
 
 When /^Tails checks if the Flatpak AppStream is outdated$/ do
   $vm.spawn('/usr/local/lib/tails-outdated-flatpaks-check --no-wait', user: LIVE_USER)
+end
+
+# Returns the IDs of the apps whose discovery launcher is installed
+def installed_discovery_launchers
+  # Ignore mimeinfo.cache, which update-desktop-database generates
+  $vm.execute_successfully(
+    "find '#{SUGGESTED_FLATPAK_APPS_LAUNCHERS_DIR}' -maxdepth 1 " \
+    "-name '*.desktop' -printf '%f\\n'"
+  ).stdout.split("\n").map { |f| f.delete_suffix('.desktop') }
+end
+
+Then /^the discovery launchers of these suggested Flatpak apps are installed:$/ do |table|
+  expected_names = table.hashes.to_h { |row| [row['app'], row['name']] }
+  assert_equal(expected_names.keys.sort, installed_discovery_launchers.sort)
+  expected_names.each do |app_id, name|
+    launcher = "#{SUGGESTED_FLATPAK_APPS_LAUNCHERS_DIR}/#{app_id}.desktop"
+    assert_equal(name, $vm.file_content(launcher)[/^Name=(.*)$/, 1])
+  end
+end
+
+# Returns the path to the launcher that GNOME Shell uses for app_id,
+# i.e. the first one found in the XDG_DATA_DIRS of the user session.
+def launcher_used_for(app_id)
+  session_env = $vm.execute_successfully(
+    'systemctl --user show-environment', user: LIVE_USER
+  ).stdout
+  xdg_data_dirs = session_env[/^XDG_DATA_DIRS=(.*)$/, 1]
+  assert_not_nil(xdg_data_dirs, 'XDG_DATA_DIRS is not set in the session')
+  script = 'import gi; gi.require_version("Gio", "2.0"); ' \
+           'from gi.repository import Gio; ' \
+           "print(Gio.DesktopAppInfo.new(\"#{app_id}.desktop\").get_filename())"
+  $vm.execute_successfully(
+    "env XDG_DATA_DIRS='#{xdg_data_dirs}' python3 -c '#{script}'",
+    user: LIVE_USER
+  ).stdout.chomp
+end
+
+Then /^the (.+) Flatpak's own launcher hides its discovery launcher$/ do |app_id|
+  assert_equal(
+    "/home/#{LIVE_USER}/.local/share/flatpak/exports/share/applications/" \
+    "#{app_id}.desktop",
+    launcher_used_for(app_id)
+  )
+end
+
+Then /^the discovery launcher for (.+) is used$/ do |app_id|
+  assert_equal(
+    "#{SUGGESTED_FLATPAK_APPS_LAUNCHERS_DIR}/#{app_id}.desktop",
+    launcher_used_for(app_id)
+  )
 end

@@ -23,15 +23,27 @@ Feature: Installing and running Flatpak apps in Tails
   @check_tor_leaks
   Scenario: Installing, starting and uninstalling a Flatpak
     Given I have started Tails with the Flatpak feature from a USB drive with a persistent partition enabled and logged in and the network is connected
+    And the org.signal.Signal Flatpak is not installed
+    Then the discovery launcher for org.signal.Signal is used
     When I start GNOME Software
     And I install Signal Desktop using GNOME Software
     Then the org.signal.Signal Flatpak is installed after at most 600 seconds
+    And the org.signal.Signal Flatpak's own launcher hides its discovery launcher
     When I start the org.signal.Signal Flatpak
     Then the org.signal.Signal Flatpak is running
     Given I kill the org.signal.Signal Flatpak
     And I go to the main screen of GNOME Software
     When I uninstall Signal Desktop using GNOME Software
     Then the org.signal.Signal Flatpak is uninstalled after at most 60 seconds
+    And the discovery launcher for org.signal.Signal is used
+
+  Scenario: The discovery launchers for suggested Flatpak apps are installed and localized
+    Given I have started Tails without network with the Flatpak feature from a USB drive without a persistent partition and logged in
+    Then the discovery launchers of these suggested Flatpak apps are installed:
+      | app                      | name                               |
+      | chat.delta.desktop       | Delta Chat (Suggested)             |
+      | io.github.tobagin.karere | Karere WhatsApp Client (Suggested) |
+      | org.signal.Signal        | Signal (Suggested)                 |
 
   @check_tor_leaks
   Scenario: Changing locale after installing a Flatpak

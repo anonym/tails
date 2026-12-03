@@ -4,6 +4,8 @@ require 'resolv'
 require 'yaml'
 require "#{Dir.pwd}/features/support/helpers/misc_helpers.rb"
 
+SUGGESTED_FLATPAK_APPS_LAUNCHERS_DIR = '/usr/local/share/applications'.freeze
+
 TRUE_VALUES = ['1', 'y', 'yes', 'true'].freeze
 def config_bool(name)
   value = $config[name]
