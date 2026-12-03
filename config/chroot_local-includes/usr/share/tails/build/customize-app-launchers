@@ -1,0 +1,139 @@
+#!/usr/bin/python3 -I
+
+"""Customize the launchers of some apps.
+
+Run at build time.
+
+We change the name, and sometimes other keys, of these launchers in
+every language that Tails or the app is translated into. So the
+launchers are localized in whatever language people choose in the
+Welcome Screen, without having to change them at login time.
+"""
+
+import gettext
+from collections.abc import Callable
+from pathlib import Path
+
+from gi.repository import GLib
+from tailslib import desktop_file
+from tailslib.desktop_file import DESKTOP_GROUP as GROUP
+from tailslib.desktop_file import UNTRANSLATED
+
+SUGGESTED_FLATPAK_APPS_LAUNCHERS_DIR = Path("/usr/local/share/applications")
+LOCALE_DIR = Path("/usr/share/locale")
+TRANSLATION_DOMAIN = "tails"
+# The name of a suggested Flatpak app, without "(Suggested)", for the
+# discovery wrapper
+ORIG_APP_NAME_KEY = "X-Tails-OrigAppName"
+
+# Translates our strings into a given language
+Translator = Callable[[str], str]
+
+
+def tails_languages() -> list[str]:
+    """Return the languages Tails is translated into, e.g. pt_BR."""
+    return sorted(
+        mo.parent.parent.name
+        for mo in LOCALE_DIR.glob(f"*/LC_MESSAGES/{TRANSLATION_DOMAIN}.mo")
+    )
+
+
+def languages(launcher: GLib.KeyFile, *keys: str) -> list[str]:
+    """Return the languages that Tails, or any of the keys of launcher,
+    is translated into."""
+    result = set(tails_languages())
+    for key in keys:
+        if desktop_file.has_key(launcher, GROUP, key):
+            result.update(desktop_file.translations(launcher, GROUP, key))
+    return sorted(result)
+
+
+def translator(language: str) -> Translator:
+    # Like GLib and GNU gettext, try less specific variants of
+    # language, e.g. pt_BR then pt. Unlike gettext.translation(), don't
+    # guess a country, e.g. pt_PT for pt.
+    for variant in GLib.get_locale_variants(language):
+        mo = LOCALE_DIR / variant / "LC_MESSAGES" / f"{TRANSLATION_DOMAIN}.mo"
+        if mo.exists():
+            with mo.open("rb") as f:
+                return gettext.GNUTranslations(f).gettext
+    return gettext.NullTranslations().gettext
+
+
+def localize(
+    launcher: GLib.KeyFile,
+    key: str,
+    value: Callable[[str, Translator], str | list[str]],
+    languages: list[str],
+):
+    """Set key to value(language, _) in every language of languages,
+    and to value(UNTRANSLATED, _) for the untranslated value.
+
+    Remove the translations of key into other languages."""
+    values = {
+        language: value(language, translator(language))
+        for language in [UNTRANSLATED, *languages]
+    }
+    desktop_file.remove_translations(launcher, GROUP, key)
+    desktop_file.set_localized(launcher, GROUP, key, values)
+
+
+def full_name(
+    launcher: GLib.KeyFile,
+    language: str,
+    description: str | None = None,
+) -> str:
+    """Return the name of the app in language, followed by description,
+    or else by the generic name of the app, if any.
+
+    E.g. "Celluloid Multimedia Player"."""
+    name = launcher.get_locale_string(GROUP, "Name", language)
+    if description is None and desktop_file.has_key(launcher, GROUP, "GenericName"):
+        description = launcher.get_locale_string(GROUP, "GenericName", language)
+    return f"{name} {description}" if description else name
+
+
+def suggested_name(launcher: GLib.KeyFile, language: str, _: Translator) -> str:
+    app = launcher.get_locale_string(GROUP, ORIG_APP_NAME_KEY, language)
+    return _(
+        # Translators: {app} is the name of an app that Tails
+        # suggests installing, e.g. "Signal"
+        "{app} (Suggested)",
+    ).format(app=app)
+
+
+def customize_suggested_flatpak_app(launcher: GLib.KeyFile):
+    """Rename the discovery launcher of a suggested Flatpak app to
+    "APP (Suggested)", e.g. "Karere WhatsApp Client (Suggested)".
+
+    Design: https://tails.net/contribute/design/Flatpak/#discovery-launchers
+    """
+    langs = languages(launcher, "Name", "GenericName")
+    # Save the name of the app before renaming the launcher
+    localize(
+        launcher,
+        ORIG_APP_NAME_KEY,
+        lambda language, _: full_name(launcher, language),
+        langs,
+    )
+    localize(
+        launcher,
+        "Name",
+        lambda language, _: suggested_name(launcher, language, _),
+        langs,
+    )
+
+
+def main():
+    customizations = {}
+    for path in sorted(SUGGESTED_FLATPAK_APPS_LAUNCHERS_DIR.glob("*.desktop")):
+        customizations[path] = customize_suggested_flatpak_app
+
+    for path, customize in customizations.items():
+        launcher = desktop_file.load(path)
+        customize(launcher)
+        launcher.save_to_file(str(path))
+
+
+if __name__ == "__main__":
+    main()
