@@ -11,7 +11,7 @@ that we commit to Git. See the
 
 To keep this data up-to-date:
 
-- [ ] install OSTree: `sudo apt install ostree`
+- [ ] install the dependencies: `sudo apt install ostree gir1.2-appstream-1.0 python3-gi`
 - [ ] `git checkout stable && git pull`
 - [ ] from the root of the Git repository, run `bin/update-suggested-flatpak-apps`
 - [ ] inspect changes in `config/chroot_local-includes/usr/local/share/applications/`
@@ -20,6 +20,9 @@ To keep this data up-to-date:
     affects our discovery launchers or the dialogs they open?
   - Did an app change its `Categories`, which could move its launcher
     to another submenu of the Applications menu?
+  - Did `COPYRIGHT` change? Is the license of each app still compatible
+    with our redistributing its icon? If `COPYRIGHT` says that some info
+    is unknown, look for it on the app's website.
 - [ ] create a branch prefixed by the number of this issue, replacing `ISSUE` with this number:
 
   ```

@@ -204,8 +204,8 @@ A discovery launcher reuses the icon, name, generic name, description,
 keywords, and categories of the upstream app, and their translations.
 
 [[!tails_gitweb bin/update-suggested-flatpak-apps]] downloads only the
-`.desktop` file and the icons of each suggested app from Flathub, and
-writes:
+`.desktop` file, the icons, and the AppStream metadata of each
+suggested app from Flathub, and writes:
 
 - into
   [[!tails_gitweb_dir config/chroot_local-includes/usr/local/share/applications]],
@@ -216,6 +216,9 @@ writes:
   [[!tails_gitweb_dir config/chroot_local-includes/usr/share/tails/suggested-flatpak-apps]]:
   - `icons/APP_ID.{svg,png}`: the upstream icon, scalable if possible,
     else the largest PNG
+  - `COPYRIGHT`: the copyright and license info of these icons, as
+    declared by the AppStream metadata of each app, which
+    [[doc/about/license]] points to
 
 We commit copies of this upstream data to Git, instead of downloading
 it at build time, so that our builds stay reproducible. The *Update

@@ -8,7 +8,7 @@ GitLab issue template.
 
 To add or remove a suggested app, edit APPS, then run this script.
 
-Requirements: ostree
+Requirements: ostree, gir1.2-appstream-1.0, python3-gi
 
 Design: https://tails.net/contribute/design/Flatpak/#discovery-launchers
 """
@@ -20,8 +20,13 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
-from configparser import ConfigParser
 from pathlib import Path
+from typing import NamedTuple
+
+import gi
+
+gi.require_version("AppStream", "1.0")
+from gi.repository import AppStream, Gio, GLib  # noqa: E402
 
 APPS = [
     "chat.delta.desktop",
@@ -44,16 +49,18 @@ LAUNCHERS_OUTPUT_DIR = CHROOT_INCLUDES / INSTALLED_LAUNCHERS_DIR.relative_to("/"
 DATA_OUTPUT_DIR = CHROOT_INCLUDES / INSTALLED_DATA_DIR.relative_to("/")
 WRAPPER = "/usr/local/lib/tails-discover-suggested-flatpak-app"
 
-DESKTOP_SECTION = "Desktop Entry"
+GROUP = GLib.KEY_FILE_DESKTOP_GROUP
 # Keys we copy from the upstream .desktop file, with their translations
 KEPT_KEYS = ["Type", "Name", "GenericName", "Comment", "Keywords", "Categories"]
 
+UNKNOWN = "unknown, please check manually"
 
-def get_configparser() -> ConfigParser:
-    conf = ConfigParser(interpolation=None, strict=False)
-    # Otherwise, ConfigParser converts keys to lowercase
-    conf.optionxform = lambda option: option
-    return conf
+
+class Upstream(NamedTuple):
+    desktop_file: Path
+    icons_dir: Path
+    metainfo_dir: Path
+    commit: str
 
 
 def ostree(repo: Path, *args: str) -> str:
@@ -63,15 +70,12 @@ def ostree(repo: Path, *args: str) -> str:
     return subprocess.check_output([executable, f"--repo={repo}", *args], text=True)
 
 
-def fetch(repo: Path, app_id: str, workdir: Path) -> tuple[Path, Path, str]:
-    """Download the .desktop file and icons of app_id.
-
-    Return the path to the .desktop file, the path to the icons
-    directory, and the OSTree commit they come from."""
+def fetch(repo: Path, app_id: str, workdir: Path) -> Upstream:
+    """Download the .desktop file, icons, and AppStream metadata of app_id."""
     ref = f"app/{app_id}/{BRANCH}"
-    desktop_subpath = f"/files/share/applications/{app_id}.desktop"
-    icons_subpath = "/files/share/icons"
-    for subpath in (desktop_subpath, icons_subpath):
+    # The subdirectories of share/ that we need
+    subdirs = ("applications", "icons", "metainfo")
+    for subdir in subdirs:
         ostree(
             repo,
             "pull",
@@ -80,7 +84,7 @@ def fetch(repo: Path, app_id: str, workdir: Path) -> tuple[Path, Path, str]:
             "User-Agent=flatpak",
             # Only fetch the files we need instead of most of the app
             "--disable-static-deltas",
-            f"--subpath={subpath}",
+            f"--subpath=/files/share/{subdir}",
             "--depth=0",
             "flathub",
             ref,
@@ -88,27 +92,21 @@ def fetch(repo: Path, app_id: str, workdir: Path) -> tuple[Path, Path, str]:
     commit = ostree(repo, "rev-parse", f"flathub:{ref}").strip()
     app_dir = workdir / app_id
     app_dir.mkdir()
-    applications_dir = app_dir / "applications"
-    icons_dir = app_dir / "icons"
-    # When the subpath is a file, OSTree checks it out into the
-    # destination directory
-    ostree(
-        repo,
-        "checkout",
-        "--user-mode",
-        f"--subpath={desktop_subpath}",
-        commit,
-        str(applications_dir),
+    for subdir in subdirs:
+        ostree(
+            repo,
+            "checkout",
+            "--user-mode",
+            f"--subpath=/files/share/{subdir}",
+            commit,
+            str(app_dir / subdir),
+        )
+    return Upstream(
+        desktop_file=app_dir / "applications" / f"{app_id}.desktop",
+        icons_dir=app_dir / "icons",
+        metainfo_dir=app_dir / "metainfo",
+        commit=commit,
     )
-    ostree(
-        repo,
-        "checkout",
-        "--user-mode",
-        f"--subpath={icons_subpath}",
-        commit,
-        str(icons_dir),
-    )
-    return applications_dir / f"{app_id}.desktop", icons_dir, commit
 
 
 def best_icon(app_id: str, icons_dir: Path) -> Path:
@@ -130,6 +128,53 @@ def best_icon(app_id: str, icons_dir: Path) -> Path:
     return max(pngs)[1]
 
 
+def copyright_info(app_id: str, metainfo_dir: Path) -> dict[str, str]:
+    """Return the copyright and license info of app_id.
+
+    AppStream has no field about the icon itself, so we return the
+    info about the whole app, as declared by its AppStream metadata."""
+    for name in (f"{app_id}.metainfo.xml", f"{app_id}.appdata.xml"):
+        metainfo = metainfo_dir / name
+        if metainfo.exists():
+            break
+    else:
+        raise RuntimeError(f"Found no AppStream metadata for {app_id}")
+    metadata = AppStream.Metadata()
+    # Use untranslated values
+    metadata.set_locale("C")
+    metadata.parse_file(Gio.File.new_for_path(str(metainfo)), AppStream.FormatKind.XML)
+    component = metadata.get_component()
+    developer = component.get_developer()
+    info = {
+        "App": component.get_name(),
+        "Developer": developer.get_name() if developer else None,
+        "Project license": component.get_project_license(),
+        "Homepage": component.get_url(AppStream.UrlKind.HOMEPAGE),
+        "Source code": component.get_url(AppStream.UrlKind.VCS_BROWSER),
+    }
+    for key, value in info.items():
+        if value is None:
+            print(f"Warning: {app_id} declares no {key}", file=sys.stderr)
+    return {key: value or UNKNOWN for key, value in info.items()}
+
+
+def write_copyright(path: Path, infos: dict[str, dict[str, str]]):
+    """Write the copyright and license info of each icon to path."""
+    with path.open("w") as buf:
+        buf.write(
+            "# Copyright and license info of the icons in icons/, as declared\n"
+            "# by the AppStream metadata of each app. AppStream has no field\n"
+            "# about the icon itself, so this is the info about the whole app.\n"
+            "#\n"
+            "# Generated by bin/update-suggested-flatpak-apps: don't edit it\n"
+            "# manually.\n",
+        )
+        for icon, info in infos.items():
+            buf.write(f"\nicons/{icon}:\n")
+            for key, value in info.items():
+                buf.write(f"  {key}: {value}\n")
+
+
 def write_launcher(
     launcher: Path,
     app_id: str,
@@ -138,30 +183,31 @@ def write_launcher(
     commit: str,
 ):
     """Write the discovery launcher of app_id to launcher."""
-    src = get_configparser()
-    # ConfigParser.read() ignores files it cannot read
-    if not src.read(upstream):
-        raise RuntimeError(f"Could not read {upstream}")
-    entry = {}
-    for key, value in src[DESKTOP_SECTION].items():
-        if key.split("[")[0] in KEPT_KEYS:
-            entry[key] = value
+    src = GLib.KeyFile()
+    # Otherwise, GLib drops the translations into other languages
+    # than the current one
+    src.load_from_file(str(upstream), GLib.KeyFileFlags.KEEP_TRANSLATIONS)
+    keys, _ = src.get_keys(GROUP)
     for key in ("Type", "Name"):
-        if key not in entry:
+        if key not in keys:
             raise RuntimeError(f"{upstream} has no {key} key")
-    entry["Exec"] = f"{WRAPPER} {app_id}"
-    entry["Icon"] = str(INSTALLED_DATA_DIR / "icons" / icon.name)
-    entry["Terminal"] = "false"
 
-    dst = get_configparser()
-    dst[DESKTOP_SECTION] = entry
-    with launcher.open("w") as buf:
-        buf.write(
-            f"# Discovery launcher for the {app_id} Flatpak app, generated from\n"
-            f"# Flathub's app/{app_id}/{BRANCH} commit {commit}\n"
-            "# by bin/update-suggested-flatpak-apps: don't edit it manually.\n",
-        )
-        dst.write(buf, space_around_delimiters=False)
+    dst = GLib.KeyFile()
+    dst.set_comment(
+        None,
+        None,
+        f" Discovery launcher for the {app_id} Flatpak app, generated from\n"
+        f" Flathub's app/{app_id}/{BRANCH} commit {commit}\n"
+        " by bin/update-suggested-flatpak-apps: don't edit it manually.",
+    )
+    for key in keys:
+        if key.split("[")[0] in KEPT_KEYS:
+            # Copy the raw value, without unescaping it
+            dst.set_value(GROUP, key, src.get_value(GROUP, key))
+    dst.set_string(GROUP, "Exec", f"{WRAPPER} {app_id}")
+    dst.set_string(GROUP, "Icon", str(INSTALLED_DATA_DIR / "icons" / icon.name))
+    dst.set_boolean(GROUP, "Terminal", False)
+    dst.save_to_file(str(launcher))
 
 
 def main():
@@ -199,20 +245,26 @@ def main():
         LAUNCHERS_OUTPUT_DIR.mkdir(parents=True)
         icons_dir.mkdir(parents=True)
 
+        copyright_infos = {}
         for app_id in APPS:
             print(f"Fetching {app_id}…")
-            upstream, upstream_icons, commit = fetch(repo, app_id, workdir)
-            icon = best_icon(app_id, upstream_icons)
+            upstream = fetch(repo, app_id, workdir)
+            icon = best_icon(app_id, upstream.icons_dir)
             installed_icon = icons_dir / f"{app_id}{icon.suffix}"
             shutil.copyfile(icon, installed_icon)
             installed_icon.chmod(0o644)
             write_launcher(
                 launcher=LAUNCHERS_OUTPUT_DIR / f"{app_id}.desktop",
                 app_id=app_id,
-                upstream=upstream,
+                upstream=upstream.desktop_file,
                 icon=installed_icon,
-                commit=commit,
+                commit=upstream.commit,
             )
+            copyright_infos[installed_icon.name] = copyright_info(
+                app_id,
+                upstream.metainfo_dir,
+            )
+        write_copyright(DATA_OUTPUT_DIR / "COPYRIGHT", copyright_infos)
 
     print(
         f"Done. Please review the changes in {LAUNCHERS_OUTPUT_DIR} "
