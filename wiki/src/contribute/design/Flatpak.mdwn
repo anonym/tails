@@ -258,6 +258,121 @@ are installed, which is according to GNOME Software's update schedule,
 mentioned above. So new locales will not necessarily be pulled in
 immediately after switching, it might take a few days.
 
+# Upgrades
+
+GNOME Software automatically manages upgrades of Flatpak apps and runtimes
+in Tails.
+
+## Potentially problematic use cases
+
+### Not enough disk space to download or apply upgrades
+
+GNOME Software warns about this when its GUI is open and one installs/upgrades
+apps from there, but not when it tries to automatically upgrade apps in
+the background.
+
+ - Not enough disk space to download AppStream
+   - Upstream issue: [[!gnome_gitlab gnome-software/-/work_items/3057]]
+ - Not enough disk space to download updates → background updates will silently
+   fail forever and GNOME Software incorrectly reports successful update
+   - Upstream issue about misleading notification: [[!gnome_gitlab gnome-software/-/work_items/3056]]
+ - Not enough disk space to apply an already downloaded update → non-issue since
+   flatpak continuously unpacks the downloaded objects while downloading
+
+For all these cases, Tails mitigations:
+
+ - [[!tails_ticket 21924]]
+ - [[!tails_ticket 10064]]
+
+### Timing
+
+#### Someone using Tails only between midnight to 6:00 UTC will never get updates
+
+ - Upstream issue: [[!gnome_gitlab gnome-software/-/work_items/3033]]
+ - Tails mitigation: [[!tails_ticket 21924]]
+
+#### Short sessions + low-bandwidth → large updates might never have time to finish
+
+This is amplified by the fact partially downloaded data is not reused across boots.
+
+ - Upstream issues:
+   - <https://github.com/flatpak/flatpak/issues/7006>
+   - [[!gnome_gitlab gnome-software/-/work_items/3034]]
+   - [[!gnome_gitlab glib/-/work_items/4009]]
+ - Tails mitigation: [[!tails_ticket 21924]]
+
+#### Infrequent sessions, e.g. starting Tails every N months
+
+This can imply the user is always using Flatpak apps that are N months old, and
+may not be aware of it.
+
+ - Tails mitigation: [[!tails_ticket 21924]]
+
+#### Shutdown while the update is being downloaded or installed
+
+This can potentially cause two kinds of problems:
+
+ - ostree corruption: see the dedicated section
+ - Delays upgrade (partially downloaded data is not reused across boots)
+   - Upstream issue: <https://github.com/flatpak/flatpak/issues/7006>
+   - Tails mitigation: [[!tails_ticket 21924]]
+
+### ostree corruption blocks automatic upgrades
+
+Flatpak and ostree are designed to be resilient to interruptions when
+installing/updating. In rare cases when data corruption happens, it can be fixed
+with `flatpak --user repair`, which is a slow and somewhat risky operation, so
+we can't run it "just in case".
+
+Tails mitigation: [[!tails_ticket 21924]]
+
+### Connection
+
+#### Background download eats the user's data quota, especially on metered connection
+
+This won't happen: GNOME Software won't download upgrades on a metered connection.
+
+Note: use `nmcli -f GENERAL.DEVICE,GENERAL.METERED dev show` to check whether
+NetworkManager thinks a given connection is metered. In the settings
+for a given connection, the *Metered connection* checkbox
+can be in non-checked state even when the backend knows a connection is metered
+(and GNOME Software will therefore be aware as well), which can be confusing.
+
+#### Upgrades downloading in the background impact user's network activities
+
+ - Upstream issue: [[!gnome_gitlab gnome-software/-/work_items/1038#note_2946490]]
+ - Tails mitigations we've considered: [[!tails_ticket 21923]]
+
+#### Always using a metered connection means no updates ever
+
+GNOME Software will notify the user about it.
+
+### Time syncing
+
+ - Time is correct enough to bootstrap Tor but not enough for Flathub HTTPS:
+   won't happen since the Tor consensus has a much shorter TTL than Flathub's TLS
+   certificate.
+ - Mismatch between system time when a timestamp was stored during a previous
+   Tails session vs. system time when a timestamp is read: we only persist GNOME
+   Software timestamps after tor has bootstrapped, so at worst time can only be
+   off by a few hours, which won't cause any issues.
+ - Clock changing while GNOME Software or Flatpak are doing stuff: we prevent
+   GNOME Software from starting before Tor has bootstrapped, so we know the time
+   can only be at most 3 hours wrong, delaying an update check by up to 1 hour, which
+   is OK.
+
+### Other
+
+#### Not enough RAM available to download or apply upgrades
+
+We could not trigger any problem in low-memory situations so it seems this is
+handled well already.
+
+#### Miscellaneous GNOME Software UX issues related to upgrades
+
+ - [[!gnome_gitlab gnome-software/-/work_items/13]]
+ - [[!gnome_gitlab gnome-software/-/work_items/3059]]
+
 # Related pages
 
 See also:
