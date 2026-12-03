@@ -1,0 +1,17 @@
+[Unit]
+Description=Remove the discovery launchers for suggested Flatpak apps unless the flatpak feature flag is enabled
+Documentation=https://tails.net/contribute/design/Flatpak/#discovery-launchers
+# TODO: remove this unit when we remove the flatpak feature flag
+ConditionKernelCommandLine=!flatpak
+# Remove the launchers before GNOME Shell starts, so that it never
+# lists them
+Before=gdm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# This directory only contains these launchers
+ExecStart=/usr/bin/rm --recursive --force /usr/local/share/applications
+
+[Install]
+WantedBy=multi-user.target
