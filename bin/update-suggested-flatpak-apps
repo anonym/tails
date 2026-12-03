@@ -1,0 +1,224 @@
+#!/usr/bin/python3
+
+"""Refresh the data used by the discovery launchers of suggested Flatpak apps.
+
+Run this script from the root of the Git repository, review the
+changes, and commit them. See the "Update suggested Flatpak apps"
+GitLab issue template.
+
+To add or remove a suggested app, edit APPS, then run this script.
+
+Requirements: ostree
+
+Design: https://tails.net/contribute/design/Flatpak/#discovery-launchers
+"""
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from configparser import ConfigParser
+from pathlib import Path
+
+APPS = [
+    "chat.delta.desktop",
+    "io.github.tobagin.karere",
+    "org.signal.Signal",
+]
+
+FLATHUB_REPO_URL = "https://dl.flathub.org/repo/"
+FLATHUB_GPG_KEY_URL = "https://dl.flathub.org/repo/flathub.gpg"
+BRANCH = "x86_64/stable"
+
+CHROOT_INCLUDES = Path("config/chroot_local-includes")
+# Where the discovery launchers are installed in the Tails filesystem.
+# This directory is reserved for them.
+INSTALLED_LAUNCHERS_DIR = Path("/usr/local/share/applications")
+# Where their icons and other data are installed
+INSTALLED_DATA_DIR = Path("/usr/share/tails/suggested-flatpak-apps")
+# Where they live in the Git repository
+LAUNCHERS_OUTPUT_DIR = CHROOT_INCLUDES / INSTALLED_LAUNCHERS_DIR.relative_to("/")
+DATA_OUTPUT_DIR = CHROOT_INCLUDES / INSTALLED_DATA_DIR.relative_to("/")
+WRAPPER = "/usr/local/lib/tails-discover-suggested-flatpak-app"
+
+DESKTOP_SECTION = "Desktop Entry"
+# Keys we copy from the upstream .desktop file, with their translations
+KEPT_KEYS = ["Type", "Name", "GenericName", "Comment", "Keywords", "Categories"]
+
+
+def get_configparser() -> ConfigParser:
+    conf = ConfigParser(interpolation=None, strict=False)
+    # Otherwise, ConfigParser converts keys to lowercase
+    conf.optionxform = lambda option: option
+    return conf
+
+
+def ostree(repo: Path, *args: str) -> str:
+    executable = shutil.which("ostree")
+    if executable is None:
+        sys.exit("Please install ostree")
+    return subprocess.check_output([executable, f"--repo={repo}", *args], text=True)
+
+
+def fetch(repo: Path, app_id: str, workdir: Path) -> tuple[Path, Path, str]:
+    """Download the .desktop file and icons of app_id.
+
+    Return the path to the .desktop file, the path to the icons
+    directory, and the OSTree commit they come from."""
+    ref = f"app/{app_id}/{BRANCH}"
+    desktop_subpath = f"/files/share/applications/{app_id}.desktop"
+    icons_subpath = "/files/share/icons"
+    for subpath in (desktop_subpath, icons_subpath):
+        ostree(
+            repo,
+            "pull",
+            # Flathub's CDN rejects OSTree's default User-Agent
+            "--http-header",
+            "User-Agent=flatpak",
+            # Only fetch the files we need instead of most of the app
+            "--disable-static-deltas",
+            f"--subpath={subpath}",
+            "--depth=0",
+            "flathub",
+            ref,
+        )
+    commit = ostree(repo, "rev-parse", f"flathub:{ref}").strip()
+    app_dir = workdir / app_id
+    app_dir.mkdir()
+    applications_dir = app_dir / "applications"
+    icons_dir = app_dir / "icons"
+    # When the subpath is a file, OSTree checks it out into the
+    # destination directory
+    ostree(
+        repo,
+        "checkout",
+        "--user-mode",
+        f"--subpath={desktop_subpath}",
+        commit,
+        str(applications_dir),
+    )
+    ostree(
+        repo,
+        "checkout",
+        "--user-mode",
+        f"--subpath={icons_subpath}",
+        commit,
+        str(icons_dir),
+    )
+    return applications_dir / f"{app_id}.desktop", icons_dir, commit
+
+
+def best_icon(app_id: str, icons_dir: Path) -> Path:
+    """Return the scalable icon if there is one, else the largest PNG."""
+    scalable = icons_dir / "hicolor" / "scalable" / "apps" / f"{app_id}.svg"
+    if scalable.exists():
+        return scalable
+    pngs = []
+    for png in icons_dir.glob(f"hicolor/*/apps/{app_id}.png"):
+        m = re.fullmatch(r"(\d+)x(\d+)(?:@(\d+))?", png.parent.parent.name)
+        if m:
+            # Directories of HiDPI icons have a scale suffix, e.g.
+            # 128x128@2 holds 256x256 pixels icons. Other directories,
+            # e.g. 128x128, have no suffix, which means a scale of 1.
+            size = int(m.group(1)) * int(m.group(3) or 1)
+            pngs.append((size, png))
+    if not pngs:
+        raise RuntimeError(f"Found no usable icon for {app_id} in {icons_dir}")
+    return max(pngs)[1]
+
+
+def write_launcher(
+    launcher: Path,
+    app_id: str,
+    upstream: Path,
+    icon: Path,
+    commit: str,
+):
+    """Write the discovery launcher of app_id to launcher."""
+    src = get_configparser()
+    # ConfigParser.read() ignores files it cannot read
+    if not src.read(upstream):
+        raise RuntimeError(f"Could not read {upstream}")
+    entry = {}
+    for key, value in src[DESKTOP_SECTION].items():
+        if key.split("[")[0] in KEPT_KEYS:
+            entry[key] = value
+    for key in ("Type", "Name"):
+        if key not in entry:
+            raise RuntimeError(f"{upstream} has no {key} key")
+    entry["Exec"] = f"{WRAPPER} {app_id}"
+    entry["Icon"] = str(INSTALLED_DATA_DIR / "icons" / icon.name)
+    entry["Terminal"] = "false"
+
+    dst = get_configparser()
+    dst[DESKTOP_SECTION] = entry
+    with launcher.open("w") as buf:
+        buf.write(
+            f"# Discovery launcher for the {app_id} Flatpak app, generated from\n"
+            f"# Flathub's app/{app_id}/{BRANCH} commit {commit}\n"
+            "# by bin/update-suggested-flatpak-apps: don't edit it manually.\n",
+        )
+        dst.write(buf, space_around_delimiters=False)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.parse_args()
+
+    if not (Path.cwd() / ".git").exists() or not CHROOT_INCLUDES.is_dir():
+        sys.exit("Please run this script from the root of the Tails Git repository")
+
+    icons_dir = DATA_OUTPUT_DIR / "icons"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        workdir = Path(tmp)
+        repo = workdir / "repo"
+        ostree(repo, "init", "--mode=bare-user")
+        gpg_key = workdir / "flathub.gpg"
+        with urllib.request.urlopen(FLATHUB_GPG_KEY_URL) as response:  # noqa: S310
+            gpg_key.write_bytes(response.read())
+        ostree(
+            repo,
+            "remote",
+            "add",
+            f"--gpg-import={gpg_key}",
+            "flathub",
+            FLATHUB_REPO_URL,
+        )
+
+        # Start from scratch, so that apps removed from APPS and
+        # obsolete icons are removed too
+        for output_dir in (LAUNCHERS_OUTPUT_DIR, DATA_OUTPUT_DIR):
+            shutil.rmtree(output_dir, ignore_errors=True)
+        LAUNCHERS_OUTPUT_DIR.mkdir(parents=True)
+        icons_dir.mkdir(parents=True)
+
+        for app_id in APPS:
+            print(f"Fetching {app_id}…")
+            upstream, upstream_icons, commit = fetch(repo, app_id, workdir)
+            icon = best_icon(app_id, upstream_icons)
+            installed_icon = icons_dir / f"{app_id}{icon.suffix}"
+            shutil.copyfile(icon, installed_icon)
+            installed_icon.chmod(0o644)
+            write_launcher(
+                launcher=LAUNCHERS_OUTPUT_DIR / f"{app_id}.desktop",
+                app_id=app_id,
+                upstream=upstream,
+                icon=installed_icon,
+                commit=commit,
+            )
+
+    print(
+        f"Done. Please review the changes in {LAUNCHERS_OUTPUT_DIR} "
+        f"and {DATA_OUTPUT_DIR}, then commit them.",
+    )
+
+
+if __name__ == "__main__":
+    main()
