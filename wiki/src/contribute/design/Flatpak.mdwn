@@ -178,6 +178,71 @@ The research that led to this list of apps happened on [[!tails_ticket 21549]].
 
 This list may change in the future, for example with [[!tails_ticket 8573]] or [[!tails_ticket 21374]].
 
+<a id="discovery-launchers"></a>
+
+## Discovery launchers
+
+The Applications menu shows a *discovery launcher* for each suggested
+app that is not installed, named "*APP* (Suggested)". See
+[[!tails_ticket 21566]] for the design and [[!tails_ticket 21908]] for the
+implementation.
+
+### Hiding the discovery launcher of installed apps
+
+A discovery launcher has the same desktop file ID (`APP_ID.desktop`)
+as the launcher exported by the Flatpak app. We install discovery
+launchers in `/usr/local/share/applications`, which comes after the
+directories where Flatpak exports launchers in `XDG_DATA_DIRS`. So
+once an app is installed, its own launcher hides our discovery
+launcher, and uninstalling the app brings our discovery launcher back.
+
+`/usr/local/share/applications` only contains discovery launchers.
+
+### Upstream data
+
+A discovery launcher reuses the icon, name, generic name, description,
+keywords, and categories of the upstream app, and their translations.
+
+[[!tails_gitweb bin/update-suggested-flatpak-apps]] downloads only the
+`.desktop` file and the icons of each suggested app from Flathub, and
+writes:
+
+- into
+  [[!tails_gitweb_dir config/chroot_local-includes/usr/local/share/applications]],
+  the discovery launchers `APP_ID.desktop`: the upstream `.desktop`
+  file, restricted to the keys listed above, with `Exec` pointing to
+  the discovery wrapper and `Icon` to our copy of the icon
+- into
+  [[!tails_gitweb_dir config/chroot_local-includes/usr/share/tails/suggested-flatpak-apps]]:
+  - `icons/APP_ID.{svg,png}`: the upstream icon, scalable if possible,
+    else the largest PNG
+
+We commit copies of this upstream data to Git, instead of downloading
+it at build time, so that our builds stay reproducible. The *Update
+suggested Flatpak apps* GitLab issue template explains how to refresh
+this data, and how to add or remove a suggested app.
+
+### Localization
+
+At build time,
+[[!tails_gitweb config/chroot_local-includes/usr/share/tails/build/customize-app-launchers]]
+renames the discovery launchers to "*APP* (Suggested)", with one `Name[LANGUAGE]` entry per language that Tails
+or the app is translated into:
+
+- The name of the app and its translations come from upstream. Like
+  for some other apps ([[!tails_gitweb config/chroot_local-includes/usr/local/lib/change-apps-desktop-file]]), we append the generic name, if any, to the name,
+  e.g. "Karere WhatsApp Client".
+- The translations of "{app} (Suggested)" come from our PO files.
+
+So we don't own the name of any suggested app, and the launchers are
+localized in whatever language people choose in the Welcome Screen.
+
+The discovery wrapper needs the name of the app without "(Suggested)",
+e.g. to show "Install Signal". So, before renaming a launcher, we save
+the name of the app and its translations in the `X-Tails-OrigAppName`
+key of the launcher, with one `X-Tails-OrigAppName[LANGUAGE]` entry per
+language.
+
 # Apps management user interface
 
 We install GNOME Software with [[!debpts gnome-software-plugin-flatpak]]. We *do
