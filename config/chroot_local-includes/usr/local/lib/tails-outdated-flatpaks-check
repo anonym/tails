@@ -68,9 +68,9 @@ class Notification:
             subprocess.run(
                 [
                     "/usr/local/lib/run-with-user-env",
-                    "/usr/local/bin/tails-documentation",
-                    "doc/persistent_storage/additional_software/flatpak",
-                    self.doc_section,
+                    "/usr/local/bin/gtk-abspath-launch",
+                    "/usr/share/applications/org.boum.tails.TorBrowser.desktop",
+                    f"https://tails.net/doc/persistent_storage/additional_software/flatpak/#{self.doc_section}",
                 ],
                 check=False,
             )
