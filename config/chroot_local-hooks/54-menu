@@ -9,6 +9,13 @@ echo "Registering and tweaking menus"
 
 ensure_hook_dependency_is_installed xdg-utils
 
+# xdg-desktop-menu installs launchers into the first applications
+# directory that exists in XDG_DATA_DIRS, which defaults to
+# /usr/local/share:/usr/share. But /usr/local/share/applications is
+# reserved for the discovery launchers of suggested Flatpak apps:
+# https://tails.net/contribute/design/Flatpak/#discovery-launchers
+export XDG_DATA_DIRS=/usr/share
+
 for app in org.boum.tails.AdditionalSoftware \
     org.boum.tails.PersistentStorage \
     tails-about \
