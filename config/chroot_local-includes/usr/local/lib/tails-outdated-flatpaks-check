@@ -9,6 +9,7 @@ import sys
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import NoReturn
 
 import gi
 import systemd.journal
@@ -30,7 +31,7 @@ logging.basicConfig(
 
 
 class Notification:
-    def __init__(self, doc_section="update-problems"):
+    def __init__(self, doc_section: str = "update-problems") -> None:
         self.title = _("Flatpak updates failed")
         self.body = _("You might be missing important security updates.")
         self.doc_section = doc_section
@@ -51,10 +52,15 @@ class Notification:
         )
         self.notification.connect("closed", lambda *x: sys.exit(0))
 
-    def show(self):
+    def show(self) -> None:
         self.notification.show()
 
-    def cb_notification_clicked(self, notification, action, user_data=None):
+    def cb_notification_clicked(
+        self,
+        notification: Notify.Notification,
+        action: str,
+        user_data: None = None,
+    ) -> NoReturn:
         if action == "update":
             subprocess.run(
                 [
@@ -77,7 +83,7 @@ class Notification:
         sys.exit(0)
 
 
-def last_flatpak_ostree_appstream_commit_date():
+def last_flatpak_ostree_appstream_commit_date() -> datetime | None:
     flatpak_ostree_repo_path = Path.home() / ".local" / "share" / "flatpak" / "repo"
     if not flatpak_ostree_repo_path.exists():
         return None
@@ -109,7 +115,7 @@ def last_flatpak_ostree_appstream_commit_date():
         return None
 
 
-def flatpak_ostree_appstream_is_outdated(days=7):
+def flatpak_ostree_appstream_is_outdated(days: int = 7) -> bool:
     date = last_flatpak_ostree_appstream_commit_date()
     if date is None:
         return False
