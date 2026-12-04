@@ -1,0 +1,7 @@
+#!/bin/sh
+
+set -eu -o pipefail
+
+echo "Adding fstab entry for the TailsData persistent partition"
+
+echo '/dev/mapper/TailsData_unlocked /live/persistence/TailsData_unlocked ext4 rw,relatime,noauto 0 0' >>/etc/fstab

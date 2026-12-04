@@ -7,7 +7,6 @@ import subprocess
 import sys
 
 import gi
-
 from tailslib.uefi_ca import Detection
 
 gi.require_version("GLib", "2.0")
@@ -39,7 +38,7 @@ class UefiCaNotifier:
         self.notification = Notify.Notification.new(self.title, self.body)
         self.notification.set_urgency(Notify.Urgency.CRITICAL)
 
-        self.notification.set_hint("transient", GLib.Variant("u", 1))
+        self.notification.set_hint("transient", GLib.Variant("b", True))
         self.notification.set_timeout(0)
         if show_suppress_button:
             self.notification.add_action(

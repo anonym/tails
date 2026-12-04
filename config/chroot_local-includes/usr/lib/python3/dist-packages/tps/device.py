@@ -1,31 +1,36 @@
 import json
 import os
-import subprocess
-import tempfile
-from pathlib import Path
-import time
 import re
 import signal
 import stat
-from typing import Optional
+import subprocess
+import tempfile
+import time
 from collections.abc import Callable
+from pathlib import Path
+from typing import Optional
 
 import psutil
-from gi.repository import GLib, UDisks, Gio
-
-from tailslib import LIVE_USER_UID, LIVE_USERNAME
 import tailslib.utils
+from gi.repository import Gio, GLib, UDisks
+from tailslib import LIVE_USER_UID, LIVE_USERNAME
+
 import tps.logging
-from tps import executil, LUKS_HEADER_BACKUP_PATH
-from tps import _, TPS_MOUNT_POINT, udisks
-from tps import InvalidBootDeviceErrorType
+from tps import (
+    LUKS_HEADER_BACKUP_PATH,
+    TPS_MOUNT_POINT,
+    InvalidBootDeviceErrorType,
+    _,
+    executil,
+    udisks,
+)
 from tps.dbus.errors import (
-    IncorrectPassphraseError,
-    TargetIsBusyError,
-    NotEnoughMemoryError,
-    FilesystemRepairFailure,
     FilesystemErrorsLeftUncorrectedError,
     FilesystemRepairAborted,
+    FilesystemRepairFailure,
+    IncorrectPassphraseError,
+    NotEnoughMemoryError,
+    TargetIsBusyError,
 )
 from tps.job import Job
 
@@ -68,9 +73,9 @@ class PartitionNotUnlockedError(Exception):
 class InvalidBootDeviceError(Exception):
     # Assume that any problem that's not handled differently in specific subclasses
     # is the result of installing Tails in an unsupported manner.
-    error_type: (
-        InvalidBootDeviceErrorType
-    ) = InvalidBootDeviceErrorType.UNSUPPORTED_INSTALLATION_METHOD
+    error_type: InvalidBootDeviceErrorType = (
+        InvalidBootDeviceErrorType.UNSUPPORTED_INSTALLATION_METHOD
+    )
 
 
 class InvalidPartitionTableTypeError(InvalidBootDeviceError):
@@ -601,7 +606,7 @@ class TPSPartition:
             # Try to restore the LUKS header backup if there is one
             unlocked = self._try_restore_luks_header_backup(passphrase)
             if not unlocked:
-                raise err
+                raise
         except GLib.Error as err:
             logger.error(f"Failed to unlock {self.device_path}: {err.message}")
 

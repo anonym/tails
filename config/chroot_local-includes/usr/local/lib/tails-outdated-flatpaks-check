@@ -1,0 +1,150 @@
+#!/usr/bin/python3 -I
+
+import argparse
+import gettext
+import logging
+import re
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import NoReturn
+
+import gi
+import systemd.journal
+from gi.repository import GLib
+
+gi.require_version("Notify", "0.7")
+from gi.repository import Notify  # NOQA: E402
+
+gettext.textdomain("tails")
+_ = gettext.gettext
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(
+    handlers=[
+        systemd.journal.JournalHandler(SYSLOG_IDENTIFIER="outdated-flatpaks-check")
+    ],
+    level=logging.INFO,
+)
+
+
+class Notification:
+    def __init__(self, doc_section: str = "update-problems") -> None:
+        self.title = _("Flatpak updates failed")
+        self.body = _("You might be missing important security updates.")
+        self.doc_section = doc_section
+
+        Notify.init("net.tails.outdated-flatpaks-check")
+        # We need to hold a reference to the notification until the callbacks
+        # are called. That's why we use an instance variable.
+        self.notification = Notify.Notification.new(self.title, self.body)
+        self.notification.set_urgency(Notify.Urgency.CRITICAL)
+        self.notification.add_action(
+            "update", _("Check Manually"), self.cb_notification_clicked
+        )
+        self.notification.add_action(
+            "documentation", _("Troubleshoot"), self.cb_notification_clicked
+        )
+        self.notification.add_action(
+            "ignore", _("Ignore"), self.cb_notification_clicked
+        )
+        self.notification.connect("closed", lambda *x: sys.exit(0))
+
+    def show(self) -> None:
+        self.notification.show()
+
+    def cb_notification_clicked(
+        self,
+        notification: Notify.Notification,
+        action: str,
+        user_data: None = None,
+    ) -> NoReturn:
+        if action == "update":
+            subprocess.run(
+                [
+                    "/usr/local/lib/run-with-user-env",
+                    "/usr/bin/gnome-software",
+                    "--mode=updates",
+                ],
+                check=False,
+            )
+        elif action == "documentation":
+            subprocess.run(
+                [
+                    "/usr/local/lib/run-with-user-env",
+                    "/usr/local/bin/gtk-abspath-launch",
+                    "/usr/share/applications/org.boum.tails.TorBrowser.desktop",
+                    f"https://tails.net/doc/persistent_storage/additional_software/flatpak/#{self.doc_section}",
+                ],
+                check=False,
+            )
+        sys.exit(0)
+
+
+def last_flatpak_ostree_appstream_commit_date() -> datetime | None:
+    flatpak_ostree_repo_path = Path.home() / ".local" / "share" / "flatpak" / "repo"
+    if not flatpak_ostree_repo_path.exists():
+        return None
+    try:
+        appstream_info = (
+            subprocess.check_output(
+                [
+                    "/usr/bin/ostree",
+                    f"--repo={flatpak_ostree_repo_path}",
+                    "show",
+                    "flathub:appstream2/x86_64",
+                ],
+                timeout=10,
+            )
+            .decode()
+            .strip()
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        logger.exception("Failed to look up OSTree AppStream commit")
+        return None
+    m = re.search(r"^Date:\s*(.+)$", appstream_info, re.MULTILINE)
+    if m is None:
+        logger.error("No Date field found in OSTree AppStream commit")
+        return None
+    try:
+        return datetime.fromisoformat(m.group(1))
+    except ValueError:
+        logger.exception("Failed to parse OSTree commit date")
+        return None
+
+
+def flatpak_ostree_appstream_is_outdated(days: int = 7) -> bool:
+    date = last_flatpak_ostree_appstream_commit_date()
+    if date is None:
+        return False
+    # We are approximating "outdated" as "at most N days old" but that
+    # is just a rough, quite arbitrary cutoff, so accuracy isn't very
+    # relevant since we at worst see the notification a bit
+    # early/late. So we assume the following:
+    # * Tails' clock is a few hours wrong: since Tor must have
+    #   bootstrapped we know from the consensus TTL that the system
+    #   clock is at most 3 hours in the future.
+    # * Flathub updates its AppStream at least once in each N day
+    #   period: In practice it seems to update multiple times per
+    #   hour.
+    return date < datetime.now(UTC) - timedelta(days)
+
+
+if __name__ == "__main__":
+    argparser = argparse.ArgumentParser()
+    argparser.add_argument("--no-wait", action="store_true", default=False)
+    args = argparser.parse_args()
+
+    if not args.no_wait:
+        time.sleep(5 * 60)
+    mainloop = GLib.MainLoop.new(None, False)
+
+    if flatpak_ostree_appstream_is_outdated():
+        logger.warning("Flatpak AppStream is outdated")
+        Notification(doc_section="outdated-appstream").show()
+    else:
+        sys.exit(0)
+
+    mainloop.run()

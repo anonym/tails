@@ -5,7 +5,6 @@ import subprocess
 import sys
 
 import gi
-
 from gi.repository import GLib
 
 gi.require_version("Notify", "0.7")
@@ -35,7 +34,7 @@ class VirtNotifier:
         # We need to hold a reference to the notification until the callbacks
         # are called. That's why we use an instance variable.
         self.notification = Notify.Notification.new(self.title, self.body)
-        self.notification.set_hint("transient", GLib.Variant("u", 1))
+        self.notification.set_hint("transient", GLib.Variant("b", True))
         self.notification.set_timeout(0)
         if show_suppress_button:
             self.notification.add_action(

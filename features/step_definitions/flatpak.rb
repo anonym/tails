@@ -270,3 +270,23 @@ Then(/^([^ ]+) (doesn't |)(have|has|ask|asks) access to (.+)=(.+)$/) do |app_nam
     assert_not_include(actual_value, value)
   end
 end
+
+Given /^the Flatpak AppStream is outdated$/ do
+  two_weeks_ago = (Time.now.utc - 14 * 24 * 60 * 60).to_s
+  $vm.execute_successfully('mkdir -p /tmp/dummy', user: LIVE_USER)
+  $vm.execute_successfully(
+    'ostree commit ' \
+    '--repo=$HOME/.local/share/flatpak/repo/ ' \
+    '--branch=flathub:appstream2/x86_64 ' \
+    "--timestamp='#{two_weeks_ago}' " \
+    '--subject="Dummy commit" ' \
+    '--add-metadata-string="ostree.ref-binding=appstream2/x86_64" ' \
+    '--add-metadata-string="ostree.collection-binding=org.flathub.Stable" ' \
+    '/tmp/dummy',
+    user: LIVE_USER
+  )
+end
+
+When /^Tails checks if the Flatpak AppStream is outdated$/ do
+  $vm.spawn('/usr/local/lib/tails-outdated-flatpaks-check --no-wait', user: LIVE_USER)
+end
