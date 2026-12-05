@@ -75,20 +75,20 @@ def fetch(repo: Path, app_id: str, workdir: Path) -> Upstream:
     ref = f"app/{app_id}/{BRANCH}"
     # The subdirectories of share/ that we need
     subdirs = ("applications", "icons", "metainfo")
-    for subdir in subdirs:
-        ostree(
-            repo,
-            "pull",
-            # Flathub's CDN rejects OSTree's default User-Agent
-            "--http-header",
-            "User-Agent=flatpak",
-            # Only fetch the files we need instead of most of the app
-            "--disable-static-deltas",
-            f"--subpath=/files/share/{subdir}",
-            "--depth=0",
-            "flathub",
-            ref,
-        )
+    # Fetch all subpaths in one pull so OSTree resolves the ref only once.
+    ostree(
+        repo,
+        "pull",
+        # Flathub's CDN rejects OSTree's default User-Agent
+        "--http-header",
+        "User-Agent=flatpak",
+        # Only fetch the files we need instead of most of the app
+        "--disable-static-deltas",
+        *(f"--subpath=/files/share/{subdir}" for subdir in subdirs),
+        "--depth=0",
+        "flathub",
+        ref,
+    )
     commit = ostree(repo, "rev-parse", f"flathub:{ref}").strip()
     app_dir = workdir / app_id
     app_dir.mkdir()
