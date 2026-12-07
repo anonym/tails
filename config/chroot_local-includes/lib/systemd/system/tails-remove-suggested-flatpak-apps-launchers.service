@@ -3,8 +3,6 @@ Description=Remove the discovery launchers for suggested Flatpak apps unless the
 Documentation=https://tails.net/contribute/design/Flatpak/#discovery-launchers
 # TODO: remove this unit when we remove the flatpak feature flag
 ConditionKernelCommandLine=!flatpak
-# Remove the launchers before GNOME Shell starts, so that it never
-# lists them
 Before=gdm.service
 
 [Service]

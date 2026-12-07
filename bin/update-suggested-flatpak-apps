@@ -2,13 +2,7 @@
 
 """Refresh the data used by the discovery launchers of suggested Flatpak apps.
 
-Run this script from the root of the Git repository, review the
-changes, and commit them. See the "Update suggested Flatpak apps"
-GitLab issue template.
-
-To add or remove a suggested app, edit APPS, then run this script.
-
-Requirements: ostree, gir1.2-appstream-1.0, python3-gi
+See the "Update suggested Flatpak apps" GitLab issue template.
 
 Design: https://tails.net/contribute/design/Flatpak/#discovery-launchers
 """
@@ -73,16 +67,13 @@ def ostree(repo: Path, *args: str) -> str:
 def fetch(repo: Path, app_id: str, workdir: Path) -> Upstream:
     """Download the .desktop file, icons, and AppStream metadata of app_id."""
     ref = f"app/{app_id}/{BRANCH}"
-    # The subdirectories of share/ that we need
     subdirs = ("applications", "icons", "metainfo")
-    # Fetch all subpaths in one pull so OSTree resolves the ref only once.
     ostree(
         repo,
         "pull",
         # Flathub's CDN rejects OSTree's default User-Agent
         "--http-header",
         "User-Agent=flatpak",
-        # Only fetch the files we need instead of most of the app
         "--disable-static-deltas",
         *(f"--subpath=/files/share/{subdir}" for subdir in subdirs),
         "--depth=0",
